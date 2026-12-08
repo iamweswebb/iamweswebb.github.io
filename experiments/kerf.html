@@ -680,7 +680,7 @@ function redo(){if(hi>=hist.length-1)return toast('Nothing to redo');hi++;restor
 
 /* ---------------- edits ---------------- */
 function clonePartsSet(list,unlinked){const map={},gmap={};for(const p of list)map[p.id]=uid();for(const p of list)if(p.gid&&!gmap[p.gid]){const g=groups.find(x=>x.id===p.gid);if(g&&(list.filter(q=>q.gid===p.gid).length>=membersOfGroup(p.gid).length)){gmap[p.gid]=uid();groups.push({id:gmap[p.gid],name:nextGroupName(g.name)});}}
-  return list.map(p=>{const c=clone(p);c.id=map[p.id];if(p.gid){if(gmap[p.gid])c.gid=gmap[p.gid];}if(!unlinked&&p.type!=='join'){const orig=byId(p.id);if(!p.link){p.link=uid();}if(orig&&!orig.link)orig.link=p.link;c.link=orig?orig.link:p.link;}if(c.cutOf&&map[c.cutOf])c.cutOf=map[c.cutOf];if(c.joinOf){if(map[c.joinOf])c.joinOf=map[c.joinOf];else delete c.joinOf;}if(c.inside){if(map[c.inside])c.inside=map[c.inside];else delete c.inside;}delete c.onHost;c.name=p.cutOf?p.name:nextName(p.name.replace(/ \d+$/,''));return c;});}
+  return list.map(p=>{const c=clone(p);c.id=map[p.id];if(p.gid){if(gmap[p.gid])c.gid=gmap[p.gid];}if(!unlinked&&p.type!=='join'){const orig=byId(p.id);if(!p.link){p.link=uid();}if(orig&&!orig.link)orig.link=p.link;c.link=orig?orig.link:p.link;}if(c.cutOf&&map[c.cutOf])c.cutOf=map[c.cutOf];if(c.joinOf){if(map[c.joinOf])c.joinOf=map[c.joinOf];else delete c.joinOf;}if(c.inside){if(map[c.inside])c.inside=map[c.inside];else delete c.inside;}if(c.onHost&&map[c.onHost])c.onHost=map[c.onHost];else delete c.onHost;c.name=p.cutOf?p.name:nextName(p.name.replace(/ \d+$/,''));return c;});}
 const decalsOf=id=>parts.filter(q=>q.onHost===id&&isFlatP(q)&&!q.cutOf);
 function withCutters(ids){const s=new Set(ids);const ext=[...ids];for(const id of ids)for(const m of membersOf(id)){s.add(m.id);ext.push(m.id);}ids=ext;for(const id of ids){for(const c of cuttersOf(id))s.add(c.id);for(const c of parts.filter(q=>q.inside===id))s.add(c.id);for(const c of decalsOf(id))s.add(c.id);}return [...s];}
 const membersOfGroup=gid=>parts.filter(p=>p.gid===gid);
@@ -689,11 +689,12 @@ const linkedOf=p=>p&&p.link?parts.filter(q=>q.link===p.link&&q!==p):[];
 const shapeKey=p=>JSON.stringify([p.type,p.pts,p.depth,p.cr,p.angle,p.smooth]);
 const frameKey=p=>JSON.stringify([p.O,p.U,p.V,p.N]);
 function setFrameFromMatrix(p,m){const e=m.elements;p.U=[e[0],e[1],e[2]];p.V=[e[4],e[5],e[6]];p.N=[e[8],e[9],e[10]];p.O=[e[12],e[13],e[14]];}
+function dedupeCutters(){const seen=new Set();const n0=parts.length;parts=parts.filter(p=>{if(!p.cutOf&&!p.onHost)return true;const k=JSON.stringify([p.cutOf||0,p.onHost||0,p.type,p.pts,p.depth,p.cr,p.angle,(p.O||[]).map(v=>+v.toFixed(5)),(p.N||[]).map(v=>+v.toFixed(5)),(p.U||[]).map(v=>+v.toFixed(5))]);if(seen.has(k))return false;seen.add(k);return true;});return n0-parts.length;}
 function propagateLinks(prevJson){if(!prevJson)return;const prevParts=JSON.parse(prevJson).parts||[];const prev=new Map(prevParts.map(p=>[p.id,p]));
   // linked cutters removed -> remove their siblings
   for(const q of prevParts)if(q.link&&q.cutOf&&!byId(q.id)){const sib=parts.filter(x=>x.link===q.link&&x.cutOf);if(sib.length)parts=parts.filter(x=>!(x.link===q.link&&x.cutOf));}
   // new cut on a linked host -> replicate to the other copies
-  for(const c of [...parts]){if(!c.cutOf)continue;const was=prev.get(c.id);if(was&&was.cutOf===c.cutOf)continue;const h=byId(c.cutOf);if(!h||!h.link)continue;
+  for(const c of [...parts]){if(!c.cutOf)continue;const was=prev.get(c.id);if(was&&was.cutOf===c.cutOf)continue;const h=byId(c.cutOf);if(!h||!h.link||!prev.has(h.id))continue;
     c.link=uid();for(const h2 of linkedOf(h)){const m=partMatrix(h2).multiply(partMatrix(h).invert()).multiply(partMatrix(c));const c2={...clone(c),id:uid(),cutOf:h2.id};setFrameFromMatrix(c2,m);parts.push(c2);}}
   // shape edits on one copy -> all copies
   const by=new Map();for(const p of parts)if(p.link){if(!by.has(p.link))by.set(p.link,[]);by.get(p.link).push(p);}
@@ -1528,7 +1529,7 @@ async function saveFile(name,data){
 const fname=()=>(S.name||'Untitled').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'Untitled';
 function saveProject(){saveFile(fname()+'.kerf.json',JSON.stringify({kerf:1,name:S.name,units:S.units,parts,guides,groups},null,1));}
 $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)loadProjectText(await f.text());});
-function loadProjectText(t){try{const o=JSON.parse(t);if(!Array.isArray(o.parts))throw 0;parts=o.parts;guides=o.guides||[];groups=o.groups||[];openGroup=null;S.name=o.name||'Untitled';$('#mname').value=S.name;sel.clear();sample=false;hist=[];hi=-1;commit();fit();toast('Opened '+S.name);}catch{toast('That file is not a Kerf project');}}
+function loadProjectText(t){try{const o=JSON.parse(t);if(!Array.isArray(o.parts))throw 0;parts=o.parts;guides=o.guides||[];groups=o.groups||[];openGroup=null;dedupeCutters();S.name=o.name||'Untitled';$('#mname').value=S.name;sel.clear();sample=false;hist=[];hi=-1;commit();fit();toast('Opened '+S.name);}catch{toast('That file is not a Kerf project');}}
 view.addEventListener('dragover',e=>e.preventDefault());view.addEventListener('drop',async e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/json$/i.test(f.name))loadProjectText(await f.text());});
 function newModel(){parts=[];guides=[];groups=[];openGroup=null;sel.clear();sample=false;S.name='Untitled';$('#mname').value=S.name;hist=[];hi=-1;commit();setView('iso');toast('New model');}
 $('#mname').addEventListener('change',()=>{S.name=$('#mname').value.trim()||'Untitled';persist();});
@@ -1575,7 +1576,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>makeG
 
 /* ---------------- boot ---------------- */
 buildToolbar();makeGrid();
-let loaded=false;try{const o=JSON.parse(localStorage.getItem('kerf.model')||'null');if(o&&Array.isArray(o.parts)){parts=o.parts;guides=o.guides||[];groups=o.groups||[];S.name=o.name||'Untitled';sample=!!false;loaded=true;}}catch{}
+let loaded=false;try{const o=JSON.parse(localStorage.getItem('kerf.model')||'null');if(o&&Array.isArray(o.parts)){parts=o.parts;guides=o.guides||[];groups=o.groups||[];S.name=o.name||'Untitled';sample=!!false;loaded=true;if(dedupeCutters())setTimeout(()=>persist(),0);}}catch{}
 if(!loaded){parts=[];guides=[];groups=[];sample=false;S.name='Untitled';}
 $('#mname').value=S.name;
 tool=TOOLS.select;setTool('select');commit();setView('iso');
