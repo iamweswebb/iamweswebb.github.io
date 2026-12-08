@@ -763,10 +763,10 @@ TOOLS.select={id:'select',name:'Select',sk:'V',cursor:'default',
   hint(){return '<b>Click</b> to select, <b>Shift</b> adds. Drag a box: left to right takes whole parts, right to left takes anything touched. Drag a selected part to move it.';},
   ctx(){return this.drag?this.drag.ctx():{};},
   move(s,e){if(this.drag)return this.drag.move(s);if(this.box){this.box.x2=s.sx;this.box.y2=s.sy;drawBox(this.box);return;}
-    if(this.dn&&s.hit&&sel.has(s.hit.part.id)&&Math.hypot(s.sx-this.dn.x,s.sy-this.dn.y)>6&&!e.shiftKey){const m=TOOLS.move;m.reset();m.begin(this.dn.s);this.drag=m;this.st=1;return;}
+    if(this.dn&&s.hit&&Math.hypot(s.sx-this.dn.x,s.sy-this.dn.y)>6&&!this.dn.shift){const cp=this.dn.copy;if(cp||sel.has(s.hit.part.id)){const m=TOOLS.move;m.reset();const was=m.copy;m.copy=cp;const ok=m.begin(this.dn.s);m.copy=was;if(ok){this.drag=m;this.st=1;if(cp){toast('Dragging a copy. Hold Shift to lock to an axis.',2000);}}return;}}
     if(this.dn&&!this.dn.hit&&Math.hypot(s.sx-this.dn.x,s.sy-this.dn.y)>4){this.box={x1:this.dn.x,y1:this.dn.y,x2:s.sx,y2:s.sy,add:e.shiftKey};this.st=1;drawBox(this.box);return;}
     setHover(edgePart(s)||(s.hit?s.hit.part.id:null));},
-  down(s,e){this.dn={x:s.sx,y:s.sy,hit:s.hit,s};},
+  down(s,e){this.dn={x:s.sx,y:s.sy,hit:s.hit,s,shift:e.shiftKey,copy:(e.metaKey||e.ctrlKey)&&e.altKey&&!spaceDown};},
   up(s,e){const d=this.dn;this.dn=null;
     if(this.drag){this.drag.click(s);this.drag=null;this.st=0;return;}
     if(this.box){const b=this.box;this.box=null;this.st=0;$('#box').style.display='none';boxSelect(b);return;}
@@ -1003,6 +1003,34 @@ function sectionLoops(c,po,pn){const g=buildGeom(c).geom.applyMatrix4(partMatrix
     while(guard++<segs.length){const nx=(adj.get(K(cur))||[]).find(([j])=>!used.has(j));if(!nx)break;used.add(nx[0]);const q=segs[nx[0]][1-nx[1]];if(q.distanceTo(L[0])<1e-4){cur=null;break;}L.push(q);cur=q;}
     if(cur===null&&L.length>=3)loops.push(L);}
   return loops;}
+function visibleFaceLoops(objId,raw,inv){const o=objs.get(objId);if(!o)return null;const g=o.mesh.geometry,pa=g.attributes.position,fa=g.attributes.fid,idx=g.index;if(!pa||!fa)return null;
+  const M=inv.clone().multiply(o.g.matrix),cnt=idx?idx.count:pa.count,vk=new Map(),V=[],tris=[];
+  const add=(x,y)=>{const cx=Math.floor(x*2e3),cy=Math.floor(y*2e3);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const l=vk.get((cx+i)+','+(cy+j));if(l)for(const k of l){const P=V[k];if(Math.abs(P[0]-x)<2e-4&&Math.abs(P[1]-y)<2e-4)return k;}}const k=V.length;V.push([x,y]);const kk=cx+','+cy;if(!vk.has(kk))vk.set(kk,[]);vk.get(kk).push(k);return k;};
+  for(let t=0;t<cnt;t+=3){const a=idx?idx.getX(t):t;if(Math.abs(fa.getX(a)-raw)>0.5)continue;const ids=[];let bad=false;
+    for(let j=0;j<3;j++){const v=idx?idx.getX(t+j):t+j;const w=v3(pa.getX(v),pa.getY(v),pa.getZ(v)).applyMatrix4(M);if(Math.abs(w.z)>1e-3)bad=true;ids.push(add(w.x,w.y));}
+    if(bad||ids[0]===ids[1]||ids[1]===ids[2]||ids[0]===ids[2])continue;const A=V[ids[0]],B=V[ids[1]],C=V[ids[2]];const ar=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]);if(Math.abs(ar)<1e-12)continue;
+    tris.push(ar>0?ids:[ids[0],ids[2],ids[1]]);}
+  if(!tris.length)return null;
+  // split edges at T-junction vertices
+  const edges=[];const used=new Set();for(const T of tris)for(const v of T)used.add(v);const Vs=[...used];
+  for(const T of tris)for(let j=0;j<3;j++){const a=T[j],b=T[(j+1)%3],A=V[a],B=V[b],dx=B[0]-A[0],dy=B[1]-A[1],L2=dx*dx+dy*dy;const mids=[];
+    for(const c of Vs){if(c===a||c===b)continue;const C=V[c];const u=((C[0]-A[0])*dx+(C[1]-A[1])*dy)/L2;if(u<=1e-6||u>=1-1e-6)continue;const ex=A[0]+dx*u-C[0],ey=A[1]+dy*u-C[1];if(ex*ex+ey*ey<4e-8)mids.push([u,c]);}
+    mids.sort((p,q)=>p[0]-q[0]);let prev=a;for(const [,c] of mids){edges.push([prev,c]);prev=c;}edges.push([prev,b]);}
+  const cntE=new Map();for(const [a,b] of edges){const k=a<b?a+'_'+b:b+'_'+a;cntE.set(k,(cntE.get(k)||0)+1);}
+  const nxt=new Map();for(const [a,b] of edges){const k=a<b?a+'_'+b:b+'_'+a;if(cntE.get(k)!==1)continue;if(!nxt.has(a))nxt.set(a,[]);nxt.get(a).push(b);}
+  {const indeg=new Map();for(const l of nxt.values())for(const b of l)indeg.set(b,(indeg.get(b)||0)+1);
+    const ends=[...indeg.keys()].filter(b=>!nxt.has(b)),starts=[...nxt.keys()].filter(a=>!indeg.has(a));
+    for(const e of ends){let best=-1,bd=0.02;for(const st of starts){const d=Math.hypot(V[e][0]-V[st][0],V[e][1]-V[st][1]);if(d<bd){bd=d;best=st;}}if(best>=0){nxt.set(e,[best]);starts.splice(starts.indexOf(best),1);}}}
+  const loops=[];const seen=new Set();
+  for(const [s0,list] of nxt){for(const first of list){const ek=s0+'>'+first;if(seen.has(ek))continue;const L=[s0];let cur=first,prev=s0,guard=0;seen.add(ek);
+    while(cur!==s0&&guard++<20000){L.push(cur);const opts=(nxt.get(cur)||[]).filter(n=>!seen.has(cur+'>'+n));if(!opts.length){cur=-1;break;}let n=opts[0];
+      if(opts.length>1){const P0=V[prev],P1=V[cur];const a0=Math.atan2(P0[1]-P1[1],P0[0]-P1[0]);let best=1e9;for(const o2 of opts){const P2=V[o2];let d=Math.atan2(P2[1]-P1[1],P2[0]-P1[0])-a0;while(d<=0)d+=2*Math.PI;if(d<best){best=d;n=o2;}}}
+      seen.add(cur+'>'+n);prev=cur;cur=n;}
+    if(cur===s0&&L.length>=3)loops.push(L.map(i=>V[i]));}}
+  const simp=L=>{let out=L;for(let pass=0;pass<2;pass++){const o2=[];for(let i=0;i<out.length;i++){const a=out[(i-1+out.length)%out.length],b=out[i],c=out[(i+1)%out.length];const cr=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);const l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(Math.abs(cr)<1e-7*Math.max(1,l)&&((b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1]))>0)continue;o2.push(b);}out=o2;}return out;};
+  const Ls=loops.map(simp).filter(L=>L.length>=3&&Math.abs(loopArea(L))>1e-8);
+  const outers=[],holes=[];for(const L of Ls){if(loopArea(L)>0)outers.push(L);else holes.push(L.slice().reverse());}
+  return {outers,holes};}
 function solidFaces(q){const out=[];if(q.type==='revolve'||Math.abs(q.depth)<1e-9)return out;const N=tv(q.N),sg=Math.sign(q.depth)||1;
   for(const f of [FT,FB]){const n=N.clone().multiplyScalar(f===FT?sg:-sg);const R=regionOf({tgt:q,part:q,f,n});if(R)out.push({R,n,o:v3().setFromMatrixPosition(R.M)});}
   q.pts.forEach((pt,i)=>{if(Math.abs(pt.b)>1e-9)return;const sp=TOOLS.push.spawn(q,i);if(!sp)return;const n=tv(sp.N);const R=regionOf({tgt:q,part:q,f:i,n});if(R)out.push({R,n,o:tv(sp.O)});});
@@ -1031,8 +1059,8 @@ TOOLS.push={id:'push',name:'Push / Pull',sk:'P',cursor:'crosshair',lastD:0,
     live(fmtLen(mv.dot(t.n))+(this.cutting?'  cut':''),s);},
   apply(mv){const t=this.t,p=byId(t.id);this.cur=mv;
     if(t.chan){const ch=t.chan,out=mv.dot(t.n)>1e-6;
-      if(out){Object.assign(p,clone(t.base));if(!ch.on){parts.push(ch.S,...ch.Cs);ch.on=true;for(const q of [ch.S,...ch.Cs])this.ex.add(q.id);}const d=mv.dot(tv(ch.S.N));ch.S.depth=d;for(const c of ch.Cs)c.depth=d;syncAll(true);highlightFace(null);return;}
-      if(ch.on){const ids=new Set([ch.S.id,...ch.Cs.map(c=>c.id)]);parts=parts.filter(q=>!ids.has(q.id));ch.on=false;}}
+      if(out){Object.assign(p,clone(t.base));if(!ch.on){parts.push(...ch.Ss,...ch.Cs);ch.on=true;for(const q of [...ch.Ss,...ch.Cs])this.ex.add(q.id);}const d=mv.dot(tv(ch.Ss[0].N));for(const q of [...ch.Ss,...ch.Cs])q.depth=d;syncAll(true);highlightFace(null);return;}
+      if(ch.on){const ids=new Set([...ch.Ss.map(q=>q.id),...ch.Cs.map(c=>c.id)]);parts=parts.filter(q=>!ids.has(q.id));ch.on=false;}}
     applyPush(p,t.base,t.f,mv,t.hl);
     if(t.host){const into=mv.dot(t.hostN)<-1e-6&&!!CSG;if(into)p.cutOf=t.host;else delete p.cutOf;this.cutting=into;}
     syncAll(true);if(this.cutting)highlightFace(null);else highlightFace(t.obj,t.raw);},
@@ -1042,10 +1070,13 @@ TOOLS.push={id:'push',name:'Push / Pull',sk:'P',cursor:'crosshair',lastD:0,
     const base=clone(tgt),inv=partMatrix(tgt).invert(),lp=h.p.clone().applyMatrix4(inv);
     let host=null,hostN=null;if(isFlatP(tgt)&&tgt.onHost&&byId(tgt.onHost)&&!byId(tgt.onHost).cutOf){host=tgt.onHost;hostN=tv(tgt.hostN);}
     let chan=null;const cs=cuttersOf(tgt.id).filter(c=>!c.hidden);
-    if(!newMode&&cs.length&&tgt.type!=='revolve'&&Math.abs(tgt.depth)>1e-9&&(f===FT||f===FB||isPlanar(tgt,f))&&CSG){const loops=cs.flatMap(c=>sectionLoops(c,h.p,h.n));
-      if(loops.length){const S=this.spawn(tgt,f);if(S){S.name=nextName(tgt.name.replace(/ \d+$/,''));const inv2=partMatrix(S).invert();
-        const Cs=loops.map(L=>({id:uid(),name:'Channel',mat:S.mat,type:'extrude',O:S.O.slice(),U:S.U.slice(),V:S.V.slice(),N:S.N.slice(),pts:normalizePts(L.map(w=>{const q=w.clone().applyMatrix4(inv2);return P(q.x,q.y);})),depth:0,cr:0,smooth:true,cutOf:S.id}));
-        chan={S,Cs,on:false};}}}
+    if(!newMode&&cs.length&&tgt.type!=='revolve'&&Math.abs(tgt.depth)>1e-9&&(f===FT||f===FB||isPlanar(tgt,f))&&CSG){const S0=this.spawn(tgt,f);
+      if(S0){const inv2=partMatrix(S0).invert();const R=visibleFaceLoops(obj,raw,inv2);
+        if(R&&R.outers.length){const full=Math.abs(loopArea(tess(expandProfile(S0.pts,0)).loop));const area=R.outers.reduce((a,L)=>a+Math.abs(loopArea(L)),0)-R.holes.reduce((a,L)=>a+Math.abs(loopArea(L)),0);
+          if(R.holes.length||R.outers.length>1||Math.abs(area-full)>1e-4*Math.max(1,full)){const nm=nextName(tgt.name.replace(/ \d+$/,''));
+            const Ss=R.outers.map((L,k)=>({...clone(S0),id:uid(),name:k?nextName(tgt.name.replace(/ \d+$/,'')):nm,pts:normalizePts(L.map(q=>P(q[0],q[1]))),smooth:true}));
+            const Cs=[];for(const H of R.holes){const S=Ss.find(S=>inPoly(H[0],tess(expandProfile(S.pts,0)).loop))||Ss[0];Cs.push({id:uid(),name:'Channel',mat:S.mat,type:'extrude',O:S.O.slice(),U:S.U.slice(),V:S.V.slice(),N:S.N.slice(),pts:normalizePts(H.map(q=>P(q[0],q[1]))),depth:0,cr:0,smooth:true,cutOf:S.id});}
+            chan={Ss,Cs,on:false};}}}}
     this.t={id:tgt.id,f,base,start:h.p.clone(),n:h.n.clone(),hl:[lp.x,lp.y],raw,obj,host,hostN,chan};this.ex=new Set(withCutters([tgt.id]).concat(tgt.cutOf?[tgt.cutOf]:[]));
     if(tgt.cutOf)this.ex.add(tgt.cutOf);this.st=1;this.cutting=false;return true;},
   spawn(p,f){const m=partMatrix(p),N=tv(p.N);
@@ -1059,7 +1090,7 @@ TOOLS.push={id:'push',name:'Push / Pull',sk:'P',cursor:'crosshair',lastD:0,
   click(s,e){if(!this.st){if(this.begin(s,this.newMode||e.ctrlKey||e.altKey||e.metaKey))highlightFace(this.t.obj,this.t.raw);return;}this.finish();},
   finish(){if(this.cur)this.lastD=this.cur.dot(this.t.n);const p=byId(this.t.id);if(p&&Math.abs(p.depth)>1e-9)delete p.onHost;const im=p&&p.cutOf?imprintCut(p):null;this.reset();clearPreview();highlightFace(null);commit();if(im)toast('The cut reaches '+im+': its outline is now on that face. Push it to continue the channel.',3200);},
   dbl(s){if(!this.lastD)return;if(this.st){this.finish();}},
-  cancel(){if(this.t&&this.t.chan&&this.t.chan.on){const ids=new Set([this.t.chan.S.id,...this.t.chan.Cs.map(c=>c.id)]);parts=parts.filter(q=>!ids.has(q.id));}if(this.t){const i=parts.findIndex(p=>p.id===this.t.id);if(i>=0){if(this.spawned)parts.splice(i,1);else parts[i]=this.t.base;}}},
+  cancel(){if(this.t&&this.t.chan&&this.t.chan.on){const ids=new Set([...this.t.chan.Ss.map(q=>q.id),...this.t.chan.Cs.map(c=>c.id)]);parts=parts.filter(q=>!ids.has(q.id));}if(this.t){const i=parts.findIndex(p=>p.id===this.t.id);if(i>=0){if(this.spawned)parts.splice(i,1);else parts[i]=this.t.base;}}},
   key(e){if(e.key==='Control'||e.key==='Alt'){this.newMode=!this.newMode;if(!this.st)toast(this.newMode?'Next push starts a new part':'Push edits the part');return true;}return false;},
   vcb(t){const d=parseLen(t);if(isNaN(d))return false;
     if(!this.st){if(!lastHover||!lastHover.hit)return false;if(!this.begin(lastHover,this.newMode))return false;}
@@ -1244,9 +1275,12 @@ view.addEventListener('dblclick',e=>{if(e.target!==renderer.domElement&&e.target
   tool.dbl?.(s,e);});
 view.addEventListener('pointerleave',()=>{if(!nav&&!touchMode){hideSnap();}});
 let tpPiv=null,tpT=0;
-view.addEventListener('wheel',e=>{e.preventDefault();const {x,y}=loc(e);
-  if(S.scroll==='auto'&&!S.trackpad&&e.deltaMode===0&&Math.abs(e.deltaX)>0.5&&!e.shiftKey&&!e.ctrlKey){S.trackpad=true;toast('Trackpad detected: two-finger scroll orbits, Shift + scroll pans, pinch zooms. Change it in the View menu.',4200);}
-  const orb=S.scroll==='orbit'||(S.scroll==='auto'&&S.trackpad);const now=performance.now();if(!tpPiv||now-tpT>350)tpPiv=pivotFor(x,y);tpT=now;
+let wheelT=0,wheelPad=false;view.addEventListener('wheel',e=>{e.preventDefault();const {x,y}=loc(e);
+  const now=performance.now();
+  if(S.scroll==='auto'){const fresh=now-wheelT>300;const wd=e.wheelDeltaY;const mouseLike=e.deltaMode!==0||(e.deltaX===0&&((wd!=null&&wd!==0&&Math.abs(wd)%120===0)||(Math.abs(e.deltaY)>=4&&Math.abs((Math.abs(e.deltaY)/4.000244140625)%1)<1e-6)));
+    if(fresh)wheelPad=!mouseLike;else if(!mouseLike&&(Math.abs(e.deltaX)>0.5||(wd!=null&&Math.abs(wd)%120!==0)))wheelPad=true;wheelT=now;
+    if(wheelPad&&!S.trackpad&&!e.ctrlKey){S.trackpad=true;toast('Trackpad: two-finger scroll orbits, Shift + scroll pans, pinch zooms. A mouse wheel still zooms.',4200);}}
+  const orb=S.scroll==='orbit'||(S.scroll==='auto'&&wheelPad);if(!tpPiv||now-tpT>350)tpPiv=pivotFor(x,y);tpT=now;
   if(e.ctrlKey)zoomAt(x,y,Math.max(-.5,Math.min(.5,e.deltaY*0.012)));
   else if(orb){if(e.shiftKey)pan(-e.deltaX,-e.deltaY,tpPiv);else orbit(-e.deltaX*.9,-e.deltaY*.9,tpPiv);}
   else{const k=e.deltaMode?1:Math.min(Math.abs(e.deltaY)/100,1.6);zoomAt(x,y,Math.sign(e.deltaY)*0.16*Math.max(.25,k));}
@@ -1277,6 +1311,8 @@ addEventListener('keydown',e=>{
     if(lk==='a'){e.preventDefault();sel.clear();parts.forEach(p=>{if(!p.hidden&&!p.cutOf)sel.add(p.id)});refreshLook();refreshUI();return;}
     if(lk==='e'){e.preventDefault();exportBundle();return;}}
   if(k==='Shift'){shiftDown=true;if(tool.id==='rect'&&tool.st){refreshHover();return;}}
+  if(k==='Shift'&&!shiftLock&&tool.st){const mv=tool.id==='move'?tool:(tool.id==='select'&&tool.drag)?tool.drag:null;if(mv&&mv.cur&&mv.cur.length()>1e-6){const c=mv.cur,ax=[[Math.abs(c.x),ARROW.ArrowRight],[Math.abs(c.y),ARROW.ArrowLeft],[Math.abs(c.z),ARROW.ArrowUp]].sort((p,q)=>q[0]-p[0])[0][1];
+      shiftLock={o:mv.start.clone(),d:ax[1].clone(),c:ax[2],label:ax[0]};$('#axlock').textContent='Locked: '+ax[0];$('#axlock').style.display='block';refreshHover();return;}}
   if(k==='Shift'&&!shiftLock&&lastHover&&lastHover.lockable&&tool.st){shiftLock=lastHover.lockable;$('#axlock').textContent='Locked: '+shiftLock.label;$('#axlock').style.display='block';refreshHover();return;}
   if(k==='Alt'){altDown=true;if(tool.id==='sphere'&&tool.st)refreshHover();}
   if(k==='Control'||k==='Alt'||k==='Meta'){navCursor(e);if(spaceDown){if(k==='Alt')e.preventDefault();return;}if(!e.repeat)modTap=k;if(k==='Alt')e.preventDefault();return;}modTap=null;
@@ -1514,7 +1550,7 @@ function openModal(html){$('#modb').innerHTML=html;$('#mod').classList.add('open
 function openHelp(){const K=(a,b)=>`<div><span>${a}</span><kbd>${b}</kbd></div>`;
   openModal(`<h2>Kerf shortcuts</h2><h3>Tools</h3><div class="kt">${K('Select','V')}${K('Line (edge to edge splits a face)','L')}${K('Arc (tangent)','A')}${K('Rectangle','R')}${K('Circle','C')}${K('Polygon','N')}${K('Sphere','S')}${K('Cone','K')}${K('Push / Pull','P')}${K('Move','M')}${K('Rotate','Q')}${K('Tape: edge or axis for a parallel guide; click the start again for a guide on it','T')}${K('Paint','B')}${K('Eraser','E')}</div>
   <h3>Navigate</h3><div class="kt">${K('Orbit','Middle drag')}${K('Pan','Right drag / Shift+middle')}${K('Orbit (hold Space first)','Space+Cmd+Opt drag')}${K('Pan (hold Space first)','Space+Cmd drag')}${K('Zoom to cursor','Wheel / pinch')}${K('Trackpad orbit','Two-finger scroll')}${K('Views: Iso, Top, Front, Right','0 1 2 3')}${K('Persp / parallel, Fit','4  5')}${K('Zoom extents','Z')}${K('Zoom to selection','Shift Z')}${K('Parallel / perspective','O')}${K('Touch: pan + zoom','Two fingers')}${K('Touch: orbit','Three fingers')}</div>
-  <h3>While drawing</h3><div class="kt">${K('Lock red / green / blue axis','→ ← ↑')}${K('Hold current inference','Shift')}${K('Copy (move, rotate)','Ctrl or Alt')}${K('New part (push / pull)','Ctrl or Alt')}${K('Arrays after a copy','x5  /5')}${K('Corner radius','2r then Enter')}${K('Polygon sides (while sizing)','↑ ↓  or 8s')}${K('Edit dimensions','Tab')}${K('Edit profile points','Double-click / Enter')}${K('Subtract (last selected)','Shift D')}${K('Join selected','Shift J')}${K('Group / ungroup','Ctrl G / Ctrl Shift G')}${K('Copy / paste linked copy','Ctrl C / Ctrl V')}${K('Context menu','Right-click')}${K('Cancel','Esc')}${K('Command palette','Ctrl K')}</div>
+  <h3>While drawing</h3><div class="kt">${K('Lock red / green / blue axis','→ ← ↑')}${K('Hold current inference','Shift')}${K('Drag a copy of the selection (Shift locks the axis)','Cmd+Opt drag')}${K('Copy (move, rotate)','Ctrl or Alt')}${K('New part (push / pull)','Ctrl or Alt')}${K('Arrays after a copy','x5  /5')}${K('Corner radius','2r then Enter')}${K('Polygon sides (while sizing)','↑ ↓  or 8s')}${K('Edit dimensions','Tab')}${K('Edit profile points','Double-click / Enter')}${K('Subtract (last selected)','Shift D')}${K('Join selected','Shift J')}${K('Group / ungroup','Ctrl G / Ctrl Shift G')}${K('Copy / paste linked copy','Ctrl C / Ctrl V')}${K('Context menu','Right-click')}${K('Cancel','Esc')}${K('Command palette','Ctrl K')}</div>
   <h3>Typing sizes</h3><p>Just start typing while a tool is active, then press Enter: <b>24</b>, <b>2'6"</b>, <b>3 1/2</b>, <b>600mm</b>, <b>24,36</b> for a rectangle, <b>x,y,z</b> for a move. Bare numbers use the unit picked in the status bar.</p>
   <h3>What is different from SketchUp</h3><p>Parts never stick together, so there is nothing to group. Curves are true curves with smooth shading. Every dimension stays editable: select a part and click its labels. Cuts are parametric, so a hole can be moved or resized after it is made, or removed with the eraser.</p>
   <div class="acts"><button class="btn pri" data-close>Got it</button></div>`);}
