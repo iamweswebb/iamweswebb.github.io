@@ -11,10 +11,15 @@
 <style>
 :root{--bg:#14110e;--panel:#1d1915;--panel2:#28221c;--line:#3b322a;--ink:#f1e7d6;--dim:#9b8f7e;--acc:#ff8a3d;--acc2:#ffd27a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;width:100%;height:100%;background:#0b0908;color:var(--ink);font:600 17px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none;overflow:hidden;touch-action:manipulation}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden}
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:0 16px;height:56px;cursor:pointer;white-space:nowrap}
 button:active{transform:scale(.97)}
+#panel button,#perform button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.row>*,.prow>*,.ctl>*{min-width:0}
+header button,#arr button{flex:none}
+#rwrap,#vibe,#panel,#perform{max-width:100%;overflow:hidden}
 button.on{background:var(--acc);color:#1a1006;border-color:var(--acc)}
 button:disabled{opacity:.35}
 select{height:56px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0 14px;font:inherit}
@@ -505,7 +510,7 @@ class Performer{
 
 /* ============ audio ============ */
 const LOOK=0.15;
-const BUILD='2026.12.14e';
+const BUILD='2026.12.15a';
 const E={ctx:null,master:null,playing:false,cur:null,timer:null,perf:null,openRef:{cur:null},live:[],vis:[],nextStart:0,ending:false,stopTime:0};
 const KIT={name:'Synth',slots:{},vol:{},tune:{}};
 const kitBuf={},synthBuf={};
@@ -1070,6 +1075,8 @@ document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{ui.rflip=
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT') return;if(e.code==='Space'){e.preventDefault();play();return}if(e.key==='f'||e.key==='F'){fillNow();return}if(e.key==='h'||e.key==='H'){toggleHold();return}if(e.key==='ArrowUp'){nudge(1);return}if(e.key==='ArrowDown'){nudge(-1);return}const d=parseInt(e.key,10);if(d>=1&&d<=9&&song.sections[d-1]) tapBlock(d-1)});
 function onResize(){fitStage();sizeCanvas()}
 window.addEventListener('resize',onResize);
+window.addEventListener('orientationchange',()=>{setTimeout(onResize,250);setTimeout(onResize,700)});
+if(window.visualViewport) visualViewport.addEventListener('resize',onResize);
 window.androidBack=function(){if(!$('#sheet').classList.contains('hidden')){closeSheet();return true}if(ui.flip){renderPresets();setFlip(false);return true}return false};
 loadLib();
 BUILTIN_SAMPLES.forEach(x=>LIB.push({name:x.name,path:x.pack+'/'+x.name,pack:x.pack,cat:x.cat,b64:x.b64}));
