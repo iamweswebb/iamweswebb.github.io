@@ -3,165 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ORBIT — ambient sample looper</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<title>orbit</title>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --bg:#fdf6f8;--panel:#ffffff;--border:#f0e2ec;--text:#9c8ab4;--dim:#cfc0dc;--glow:#eda3cc;
-  --s0:#ff96c2;--s1:#ffbe8a;--s2:#c2a4ff;--s3:#8fd8f4;--s4:#ffdf8f;--s5:#9ce8c0;
-}
-body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 46px;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.06;pointer-events:none;z-index:1000}
-header,.section-label,.pads,#addSound,footer{position:relative;z-index:2}
-header{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.logo{font-family:'Share Tech Mono',monospace;font-size:1.6rem;letter-spacing:0.42em;color:var(--glow)}
-.right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.subtitle{font-size:0.6rem;letter-spacing:0.22em;color:var(--dim);text-transform:uppercase}
-/* ── circle ── */
-.stage{width:100%;max-width:760px;position:relative;display:grid;grid-template-columns:84px 1fr 84px;align-items:center;gap:4px}
-.stage svg{width:100%;height:auto;display:block;touch-action:none;grid-column:2;grid-row:1}
-#knobsL{grid-column:1;grid-row:1}
-#knobsR{grid-column:3;grid-row:1}
-.knob-col{display:flex;flex-direction:column;align-items:center;gap:14px;justify-self:center;position:relative;z-index:3}
-.knob-col .col-title{font-family:'Share Tech Mono',monospace;font-size:0.52rem;letter-spacing:0.26em;color:var(--glow);opacity:0.85}
-.knob{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:ns-resize;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
-.knob-face{width:52px;height:52px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,0.4);position:relative;transition:border-color 0.2s;box-shadow:0 2px 8px rgba(58,20,64,0.08)}
-.knob:hover .knob-face,.knob.drag .knob-face{border-color:var(--glow)}
-.knob-ind{position:absolute;left:50%;top:4px;width:2px;height:14px;background:var(--glow);border-radius:1px;transform-origin:50% 22px;margin-left:-1px}
-.knob-label{font-family:'Share Tech Mono',monospace;font-size:0.44rem;letter-spacing:0.16em;color:var(--dim)}
-.knob-val{font-family:'Share Tech Mono',monospace;font-size:0.5rem;color:var(--text);min-height:1em}
-@media(max-width:560px){.stage{grid-template-columns:64px 1fr 64px;gap:2px}.knob-face{width:44px;height:44px}.knob-ind{transform-origin:50% 18px;height:12px}}
-/* ── corona: black core → purple → magenta → orange → warm white page ── */
-.corona{position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,#8478c9 0%,#9a8ada 14%,#bda4ea 25%,#e0aae4 33%,#f7b8d9 40%,#ffcfb4 50%,#ffe4d4 62%,#fff5ec 74%,rgba(253,246,248,0) 84%);
-  filter:blur(18px);opacity:1;
-  animation:coronaBreathe 7s ease-in-out infinite,coronaHue 90s linear infinite;animation-play-state:paused,paused}
-.corona::after{content:'';position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle,transparent 24%,rgba(160,130,235,0.14) 30%,rgba(250,160,210,0.12) 38%,rgba(255,200,160,0.09) 48%,transparent 62%);
-  animation:coronaSpin 30s linear infinite paused;filter:blur(12px)}
-body.playing .corona{animation-play-state:running,running}
-body.playing .corona::after{animation-play-state:running}
-@keyframes coronaBreathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.03)}}
-@keyframes coronaSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-@keyframes coronaHue{from{filter:blur(18px) hue-rotate(0deg)}to{filter:blur(18px) hue-rotate(360deg)}}
-.ring{display:none}
-#ringHit{fill:none;stroke:transparent;stroke-width:44;cursor:grab;pointer-events:stroke}
+:root{--ink:#1B2640;--paper:#EEF1F0;--line:#C9CFD3;--dim:#4A5368;--tang:#EE8A4B;
+  --s0:#9DB0D8;--s1:#BFE0CF;--s2:#F4C6C6;--s3:#F7B58C;--s4:#C9BEE6;--s5:#A8D4C9;
+  --bg:#EEF1F0;--border:#1B2640;--text:#1B2640;--glow:#1B2640}
+html,body{background:var(--paper);color:var(--ink)}
+body{font:400 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;min-height:100dvh;padding:22px 32px 40px;-webkit-tap-highlight-color:transparent}
+header{max-width:1180px;margin:0 auto;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.logo{font:300 56px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase}
+main{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start;padding-top:26px}
+/* ---------- orrery ---------- */
+.stage{position:relative;width:100%;max-width:720px;justify-self:center}
+.stage svg{width:100%;height:auto;display:block;touch-action:none;overflow:visible}
+.orbit-path{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:1.2 3.5;opacity:.55}
+.ring{fill:none;stroke:var(--ink);stroke-width:1}
+#ringHit{fill:none;stroke:transparent;stroke-width:30;cursor:grab;pointer-events:stroke}
 body.winding #ringHit{cursor:grabbing}
-.tick{stroke:#7c6ba8;stroke-width:1;opacity:0.3}
-.tick.mid{stroke:#7c6ba8;opacity:0.5}
-.tick.major{stroke:#7c6ba8;stroke-width:1.8;opacity:0.7}
+.tick{stroke:var(--ink);stroke-width:1;opacity:.35}.tick.mid{opacity:.6}.tick.major{opacity:1;stroke-width:1.4}
 body.winding .tick{opacity:1}
-.arc{fill:none;stroke-width:5;opacity:0.55;stroke-linecap:round;transition:opacity 0.3s;mix-blend-mode:screen}
-.arc.live{opacity:1;filter:drop-shadow(0 0 8px currentColor)}
-.playhead-tick{stroke:#fff;stroke-width:1.8;opacity:0.95}
-.marker{cursor:grab}
-.marker:active{cursor:grabbing}
-.marker .hit{fill:transparent;r:26}
-.marker .dot{stroke-width:2;fill:#9a8ada;transition:r 0.15s}
-.marker text{font-family:'Share Tech Mono',monospace;font-size:11px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.marker.sel .dot{stroke-width:3}
-.ripple{fill:none;stroke-width:2;opacity:0;pointer-events:none}
-.stage-mid{position:relative;grid-column:2;grid-row:1}
-.stage-mid svg{position:relative;z-index:1}
-.center-ui{z-index:2}
-.stage-mid svg{grid-column:unset;grid-row:unset}
-.center-ui{position:absolute;left:50%;top:50%;width:0;height:0}
-.center-ui .power{position:absolute;left:0;top:0;transform:translate(-50%,-50%)}
-.center-ui .loop-len{position:absolute;left:0;top:52px;transform:translateX(-50%)}
-.power{width:78px;height:78px;border-radius:50%;border:1px solid rgba(255,255,255,0.55);background:rgba(154,138,218,0.25);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s;-webkit-tap-highlight-color:transparent}
-.power svg{stroke:rgba(255,255,255,0.85);stroke-width:2;fill:none;stroke-linecap:round;width:26px;height:26px;transition:stroke 0.25s}
-.power:hover{border-color:#fff}
-body.playing .power{border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,0.25);animation:pulse 4s ease-in-out infinite}
-body.playing .power svg{stroke:#fff}
-@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,255,255,0.18)}50%{box-shadow:0 0 30px rgba(255,255,255,0.4)}}
-.loop-len{font-family:'Share Tech Mono',monospace;font-size:0.72rem;letter-spacing:0.14em;color:rgba(255,255,255,0.75);background:none;border:1px solid transparent;border-radius:4px;padding:3px 8px;text-align:center;min-width:92px}
-.loop-len:focus{outline:none;border-color:rgba(255,255,255,0.5);color:#fff}
-.hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.18em;color:rgba(255,255,255,0.85);text-transform:uppercase;opacity:0.9;pointer-events:none;transition:opacity 0.5s;text-align:center;width:100%;z-index:2}
-body.has-markers .hint{opacity:0}
-/* ── pads ── */
-.section-label{width:100%;max-width:600px;font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.25em;color:var(--dim);opacity:0.6;margin:14px 0 5px}
-.pads{width:100%;max-width:600px;display:flex;flex-direction:column;gap:6px}
-.pad{background:rgba(255,255,255,0.4);border:1px solid var(--border);border-radius:6px;padding:9px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;transition:border-color 0.3s;--oc:var(--dim)}
-.pad.loaded{--oc:var(--sc)}
-.pad.hl{border-color:var(--oc)}
-.pad-id{display:flex;align-items:center;gap:8px;min-width:104px}
-.pad-swatch{width:9px;height:9px;border-radius:50%;background:var(--oc);flex-shrink:0;transition:background 0.3s}
-.pad.loaded .pad-swatch{box-shadow:0 0 7px var(--oc)}
-.pad-name{font-family:'Share Tech Mono',monospace;font-size:0.56rem;letter-spacing:0.06em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px;cursor:pointer}
-.pad-name.empty{color:var(--dim)}
-.pad-name:hover{color:var(--oc)}
-.pad-dur{font-family:'Share Tech Mono',monospace;font-size:0.48rem;color:var(--dim)}
-.pad-ctrls{display:flex;align-items:center;gap:10px}
-.pad-ctrls input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;cursor:pointer}
-.pad-ctrls input[type=range]::-webkit-slider-runnable-track{background:var(--border);height:2px;border-radius:1px}
-.pad-ctrls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--oc);margin-top:-5.5px;box-shadow:0 0 6px color-mix(in srgb,var(--oc) 50%,transparent)}
-.pad-ctrls input[type=range]::-moz-range-track{background:var(--border);height:2px;border-radius:1px}
-.pad-ctrls input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--oc);border:none;box-shadow:0 0 6px color-mix(in srgb,var(--oc) 50%,transparent)}
-.slab{font-family:'Share Tech Mono',monospace;font-size:0.44rem;letter-spacing:0.14em;color:var(--dim);width:26px;flex-shrink:0;white-space:nowrap}
-.mute-btn{font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.1em;padding:6px 10px;border-radius:3px;border:1px solid var(--border);background:none;color:var(--dim);cursor:pointer;transition:all 0.15s;min-width:44px}
-.mute-btn:hover{border-color:var(--oc);color:var(--text)}
-.mute-btn.muted{color:var(--bg);background:var(--oc);border-color:var(--oc)}
-/* ── fx ── */
-.fx{width:100%;max-width:600px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.fx-group{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:11px 13px}
-.fx-title{font-family:'Share Tech Mono',monospace;font-size:0.55rem;letter-spacing:0.24em;color:var(--glow);opacity:0.85;margin-bottom:7px}
-.fx-row{display:flex;align-items:center;gap:10px}
-.fx-row+.fx-row{margin-top:2px}
-.fx-row .slab{width:44px}
-.fx-row input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;cursor:pointer}
-.fx-row input[type=range]::-webkit-slider-runnable-track{background:var(--border);height:2px;border-radius:1px}
-.fx-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--glow);margin-top:-5.5px;box-shadow:0 0 6px color-mix(in srgb,var(--glow) 50%,transparent)}
-.fx-row input[type=range]::-moz-range-track{background:var(--border);height:2px;border-radius:1px}
-.fx-row input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--glow);border:none;box-shadow:0 0 6px color-mix(in srgb,var(--glow) 50%,transparent)}
-.fx-val{font-family:'Share Tech Mono',monospace;font-size:0.48rem;color:var(--dim);min-width:34px;text-align:right}
-footer{width:100%;max-width:600px;margin-top:14px;padding-top:9px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:0.45rem;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase}
-footer a{color:var(--dim);text-decoration:none}
-footer a:hover{color:var(--glow)}
-body.dragover::after{content:'DROP AUDIO';position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--glow);font-family:'Share Tech Mono',monospace;font-size:1.4rem;letter-spacing:0.5em;z-index:500;border:2px dashed var(--glow)}
-@media(max-width:520px){.fx{grid-template-columns:1fr}.pad{grid-template-columns:auto 1fr;grid-template-rows:auto auto}.pad .mute-btn{grid-column:2;justify-self:end;grid-row:1}.pad-ctrls{grid-column:1/-1}}
+.arc{fill:none;stroke-width:11;opacity:.85;stroke-linecap:butt;transform:translate(2.5px,-2.5px)}
+.arc.live{opacity:1}
+.needle{stroke:var(--tang);stroke-width:2}
+.needle-tip{fill:var(--tang)}
+.marker{cursor:grab}.marker:active{cursor:grabbing}
+.marker .hit{fill:transparent}
+.marker .dot{fill:var(--paper);stroke:var(--ink)!important;stroke-width:1}
+.marker.sel .dot{stroke-width:2}
+.marker text{fill:var(--ink)!important;font:500 10px "IBM Plex Mono",monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.ripple{fill:none;stroke-width:1.5;opacity:0;pointer-events:none}
+.playhead-tick{display:none}
+.power{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:16%;aspect-ratio:1;border-radius:50%;border:1px solid var(--ink);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.power::before{content:"";position:absolute;z-index:-1;inset:-1px;border-radius:50%;transform:translate(5px,-5px);transition:background .2s}
+body.playing .power::before{background:var(--tang)}
+.power svg{width:30%;height:30%;stroke:var(--ink);stroke-width:2.4;fill:none}
+#iconPlay polygon{fill:var(--ink);stroke:none}
+.looprow{display:flex;justify-content:center;align-items:baseline;gap:14px;margin-top:14px}
+.looprow span{font-size:10px;letter-spacing:.2em}
+.loop-len{font:300 34px "Inter Tight",system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);background:none;border:0;border-bottom:1px solid transparent;width:170px;text-align:center}
+.loop-len:focus{outline:none;border-bottom-color:var(--ink)}
+/* ---------- modules ---------- */
+.col{display:flex;flex-direction:column;gap:38px}
+.mod h2{display:flex;align-items:baseline;gap:14px;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.2em;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.mod h2 b{font-weight:500}
+.sel-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;position:relative}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--ink);font:300 26px "Inter Tight",sans-serif;cursor:pointer;width:24px;line-height:1}
+.arrow.prev{left:-30px}.arrow.next{right:-30px}
+.sw{width:22px;height:22px;border-radius:50%;border:1px solid var(--ink);position:relative;isolation:isolate;flex:none;display:grid;place-items:center;font:500 10px "IBM Plex Mono",monospace}
+.sw::before{content:"";position:absolute;z-index:-1;inset:-1px;border-radius:50%;transform:translate(3px,-3px);background:var(--sc,transparent)}
+.sname{font-size:13px;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.sdur{font-size:10px;color:var(--dim);margin-left:auto;letter-spacing:.06em}
+.knobs{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:8px}
+.knob-col{display:contents}
+.knob-col .col-title{display:none}
+.knob{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:ns-resize;touch-action:none;user-select:none}
+.knob-face{width:54px;height:54px;border-radius:50%;border:1px solid var(--ink);position:relative;isolation:isolate;background:transparent}
+.knob-evolve{position:absolute;z-index:-1;inset:-5px;border-radius:50%;transform:translate(3px,-3px);background:conic-gradient(from 225deg,var(--kc,#9DB0D8) 0 calc(var(--f,0)*270deg),transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 0 calc(50% - 5px),#000 calc(50% - 5px));mask:radial-gradient(circle,transparent 0 calc(50% - 5px),#000 calc(50% - 5px))}
+.knob-ring{position:absolute;inset:13px;border-radius:50%;border:1px dotted var(--ink);opacity:.6}
+.knob-ind{position:absolute;left:50%;top:5px;width:1.4px;height:16px;margin-left:-.7px;background:var(--ink);transform-origin:50% 22px}
+.knob-label{font-size:9px;letter-spacing:.2em}
+.knob-val{font:300 14px "Inter Tight",system-ui,sans-serif;letter-spacing:0;min-height:1.2em}
+.mod.dead .knobs{opacity:.3;pointer-events:none}
+#fxRev{--kc:#9DB0D8}#fxDel{--kc:#BFE0CF}
+.btns{display:flex;gap:10px;margin-top:22px}
+.sq{flex:1;height:32px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:400 10px "IBM Plex Mono",monospace;letter-spacing:.18em;cursor:pointer}
+.sq.on{background:linear-gradient(var(--sc,var(--s0)),var(--sc,var(--s0))) 4px -4px/100% 100% no-repeat}
+.sq:disabled{opacity:.3;cursor:default}
+.add{width:100%;height:40px;border:1px dashed var(--ink);background:none;color:var(--ink);font:400 10px "IBM Plex Mono",monospace;letter-spacing:.2em;cursor:pointer}
+#pads,#addSound,.hidden{display:none!important}
+body.dragover::after{content:'DROP AUDIO';position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);font:400 14px "IBM Plex Mono",monospace;letter-spacing:.5em;z-index:500;border:1px dashed var(--ink)}
+@media(max-width:900px){
+  body{padding:16px 16px 40px}.logo{font-size:44px}
+  main{grid-template-columns:1fr;gap:30px;padding-top:16px}
+  .col{padding:0 26px}
+  .loop-len{font-size:28px}
+  .marker .dot,.marker .hl{r:14px}.marker .hit{r:26px}.marker text{font-size:13px}
+  .looprow{margin-top:4px}
+}
 </style>
 </head>
-<body data-theme="corona">
-<header>
-  <div class="logo">ORBIT</div>
-  <div class="right">
-    <div class="subtitle">Ambient sample looper</div>
-  </div>
-</header>
+<body>
+<header><div class="logo">orbit</div></header>
+<main>
+  <section>
+    <div class="stage">
+      <svg viewBox="0 0 500 500" id="loopSvg">
+        <circle id="ringHit" cx="250" cy="250" r="192"></circle>
+        <g id="sys">
+          <g id="orbits"></g>
+          <g id="ticks"></g>
+          <g id="arcs"></g>
+          <g id="ripples"></g>
+          <g id="markers"></g>
+        </g>
+        <line id="playhead" class="playhead-tick" x1="0" y1="0" x2="0" y2="0"></line>
+        <line class="needle" x1="250" y1="210" x2="250" y2="34"></line>
+        <circle class="needle-tip" cx="250" cy="30" r="4"></circle>
+      </svg>
+      <button class="power" id="playToggle" aria-label="Play / stop">
+        <svg id="iconPlay" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"></polygon></svg>
+        <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><line x1="8" y1="5" x2="8" y2="19"></line><line x1="16" y1="5" x2="16" y2="19"></line></svg>
+      </button>
+    </div>
+    <div class="looprow"><span>LOOP</span><input class="loop-len" id="timeBadge" value="00:12:00" spellcheck="false" aria-label="Loop length"></div>
+  </section>
+  <aside class="col">
+    <div class="mod" id="modSound">
+      <h2><b>01</b>SOUND</h2>
+      <div class="sel-row">
+        <button class="arrow prev" id="prevS" aria-label="Previous sound">‹</button>
+        <span class="sw" id="selSw"></span><span class="sname" id="selName">NO SOUND</span><span class="sdur" id="selDur"></span>
+        <button class="arrow next" id="nextS" aria-label="Next sound">›</button>
+      </div>
+      <div class="knobs" id="soundKnobs"></div>
+      <div class="btns">
+        <button class="sq" id="selMute">MUTE</button>
+        <button class="sq" id="selLoad">LOAD</button>
+        <button class="sq" id="selPlace">CLEAR</button>
+      </div>
+    </div>
+    <div class="mod" id="fxRev"><h2><b>02</b>REVERB</h2><div class="knobs"><div class="knob-col" id="knobsL"></div></div></div>
+    <div class="mod" id="fxDel"><h2><b>03</b>DELAY</h2><div class="knobs"><div class="knob-col" id="knobsR"></div></div></div>
+    <button class="add" id="addNew">+ ADD SOUND</button>
+  </aside>
+</main>
 
-<div class="stage">
-  <div class="knob-col" id="knobsL">
-    <div class="col-title">REVERB</div>
-  </div>
-  <div class="stage-mid">
-  <div class="corona"></div>
-  <svg viewBox="0 0 500 500" id="loopSvg">
-    <g id="ticks"></g>
-    <circle cx="250" cy="250" r="192" class="ring"></circle>
-    <circle id="ringHit" cx="250" cy="250" r="192"></circle>
-    <g id="arcs"></g>
-    <line id="playhead" class="playhead-tick" x1="0" y1="0" x2="0" y2="0" visibility="hidden"></line>
-    <g id="ripples"></g>
-    <g id="markers"></g>
-  </svg>
-  <div class="center-ui">
-    <button class="power" id="playToggle" aria-label="Play / stop">
-      <svg id="iconPlay" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"></polygon></svg>
-      <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><line x1="8" y1="5" x2="8" y2="19"></line><line x1="16" y1="5" x2="16" y2="19"></line></svg>
-    </button>
-    <input class="loop-len" id="timeBadge" value="00:12:00" spellcheck="false">
-  </div>
-  </div>
-  <div class="knob-col" id="knobsR">
-    <div class="col-title">DELAY</div>
-  </div>
-  <div class="hint">Add a sound below &middot; drag markers to place them &middot; wind the ring to stretch the loop</div>
-</div>
-
-<div class="pads" id="pads"></div>
-<button class="mute-btn" id="addSound" style="width:100%;max-width:600px;margin-top:6px;padding:10px">+ ADD SOUND</button>
-<div style="display:none">
+<div id="pads"></div>
+<button id="addSound"></button>
+<div class="hidden">
   <input id="reverbMix" type="range" min="0" max="1" step="0.01" value="0.45"><span id="reverbMixV"></span>
   <input id="reverbSize" type="range" min="0.3" max="10" step="0.1" value="4"><span id="reverbSizeV"></span>
   <input id="reverbBloom" type="range" min="0" max="1" step="0.01" value="0.4"><span id="reverbBloomV"></span>
@@ -169,13 +141,63 @@ body.dragover::after{content:'DROP AUDIO';position:fixed;inset:0;display:flex;al
   <input id="delayFb" type="range" min="0" max="0.95" step="0.01" value="0.45"><span id="delayFbV"></span>
   <input id="delayRatioRaw" type="range" min="0" max="4" step="1" value="1"><span id="delayRatioV"></span>
 </div>
-
-<footer>
-  <span>ORBIT &middot; SAMPLE LOOPER</span>
-  <span><a href="../experiments.html">IAMWESWEBB</a></span>
-</footer>
-
+<script>
+// dashed orbit paths, one per sound slot (inside the turning system)
+(function(){const g=document.getElementById('orbits');[164,143,122,101,80,59].forEach(r=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',250);c.setAttribute('cy',250);c.setAttribute('r',r);c.setAttribute('class','orbit-path');g.appendChild(c);});
+const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',250);ring.setAttribute('cy',250);ring.setAttribute('r',192);ring.setAttribute('class','ring');g.appendChild(ring);})();
+</script>
 <script src="orbit-engine.js"></script>
 <script src="orbit-knobs.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const O=window.orbit,L=O.state.layers,COL=['--s0','--s1','--s2','--s3','--s4','--s5'];
+let cur=-1;
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+// selected-sound knobs, bound to whichever sound is selected
+const spec=[['gain','VOL',v=>(+v).toFixed(2)],['pan','PAN',v=>{v=+v;return Math.abs(v)<.02?'C':(v<0?'L':'R')+Math.round(Math.abs(v)*100)}],['pitch','PITCH',v=>(v>0?'+':'')+v+' ST']];
+const knobs=spec.map(([key,label,fmt])=>{
+  const el=document.createElement('div');el.className='knob';
+  el.innerHTML='<div class="knob-face"><i class="knob-evolve"></i><i class="knob-ring"></i><div class="knob-ind"></div></div><span class="knob-label">'+label+'</span><span class="knob-val"></span>';
+  $('soundKnobs').appendChild(el);
+  const ind=el.querySelector('.knob-ind'),val=el.querySelector('.knob-val');
+  const inp=()=>cur<0?null:$(key+cur);
+  function render(){const i=inp();if(!i){val.textContent='';el.style.setProperty('--f',0);ind.style.transform='rotate(-135deg)';return;}
+    const mn=+i.min,mx=+i.max,f=(+i.value-mn)/(mx-mn);ind.style.transform=`rotate(${-135+f*270}deg)`;el.style.setProperty('--f',f);val.textContent=fmt(i.value);}
+  let sy=0,sv=0,drag=false;
+  el.addEventListener('pointerdown',e=>{const i=inp();if(!i)return;drag=true;sy=e.clientY;sv=+i.value;el.setPointerCapture(e.pointerId);e.preventDefault();});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const i=inp();const mn=+i.min,mx=+i.max,st=+i.step||.01;
+    let v=sv+(sy-e.clientY)/140*(mx-mn);v=Math.max(mn,Math.min(mx,Math.round(v/st)*st));
+    if(v!==+i.value){i.value=v;i.dispatchEvent(new Event('input'));render();}});
+  el.addEventListener('pointerup',()=>drag=false);el.addEventListener('pointercancel',()=>drag=false);
+  el.addEventListener('dblclick',()=>{const i=inp();if(!i)return;i.value=i.defaultValue;i.dispatchEvent(new Event('input'));render();});
+  return render;
+});
+function loaded(){return L.filter(l=>l.buffer).map(l=>l.index);}
+function render(){
+  const has=cur>=0&&L[cur].buffer;
+  $('modSound').classList.toggle('dead',!has);
+  const sc=cur>=0?css(COL[cur]):'transparent';
+  $('modSound').style.setProperty('--sc',sc);$('modSound').style.setProperty('--kc',sc);
+  $('selSw').textContent=has?cur+1:'';
+  $('selName').textContent=has?$('fn'+cur).textContent:'NO SOUND';
+  $('selDur').textContent=has?O.dur(cur):'';
+  const m=has&&L[cur].mute;$('selMute').classList.toggle('on',!!m);$('selMute').textContent=m?'MUTED':'MUTE';
+  $('selMute').disabled=!has;$('selPlace').disabled=!has;
+  $('selPlace').textContent=has&&!L[cur].hasMarker?'PLACE':'CLEAR';
+  const n=loaded().length;$('prevS').style.visibility=$('nextS').style.visibility=n>1?'visible':'hidden';
+  $('addNew').style.display=L.every(l=>l.buffer)?'none':'';
+  knobs.forEach(r=>r());
+}
+window.addEventListener('orbit:select',e=>{cur=e.detail;render();});
+function step(d){const ls=loaded();if(!ls.length)return;let k=ls.indexOf(cur);k=(k+d+ls.length)%ls.length;O.selectSound(ls[k]);}
+$('prevS').onclick=()=>step(-1);$('nextS').onclick=()=>step(1);
+$('selMute').onclick=()=>{if(cur<0)return;$('mute'+cur).click();render();};
+$('selLoad').onclick=()=>{const i=cur>=0?cur:L.find(l=>!l.buffer).index;$('fn'+i).click();};
+$('addNew').onclick=()=>{const s=L.find(l=>!l.buffer);if(s)$('fn'+s.index).click();};
+$('selPlace').onclick=()=>{if(cur<0)return;if(L[cur].hasMarker)O.removeMarker(cur);else O.place(cur);render();};
+setInterval(render,600);render();
+})();
+</script>
 </body>
 </html>

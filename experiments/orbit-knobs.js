@@ -7,12 +7,12 @@ function buildKnob(col,[id,label,fmt]){
   const input=$(id);
   const min=+input.min,max=+input.max,step=+input.step||0.01;
   const el=document.createElement('div');el.className='knob';
-  el.innerHTML=`<div class="knob-face"><div class="knob-ind"></div></div><span class="knob-label">${label}</span><span class="knob-val"></span>`;
+  el.innerHTML=`<div class="knob-face"><i class="knob-evolve"></i><i class="knob-ring"></i><div class="knob-ind"></div></div><span class="knob-label">${label}</span><span class="knob-val"></span>`;
   col.appendChild(el);
   const ind=el.querySelector('.knob-ind'),val=el.querySelector('.knob-val');
   function render(){
     const frac=(+input.value-min)/(max-min);
-    ind.style.transform=`rotate(${-135+frac*270}deg)`;
+    ind.style.transform=`rotate(${-135+frac*270}deg)`;el.style.setProperty('--f',frac);
     val.textContent=fmt(input.value);
   }
   let startY=0,startV=0,dragging=false;

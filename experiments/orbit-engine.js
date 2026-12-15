@@ -87,10 +87,11 @@ function rescheduleAll(){state.layers.forEach(clearLayer);if(playing)scheduleLoo
 // ===== geometry =====
 const svg=$('loopSvg'),markersG=$('markers'),arcsG=$('arcs'),ripplesG=$('ripples');
 const R=192,CX=250,CY=250;
+const RAD=[164,143,122,101,80,59];let sysRot=0;const sysG=$('sys');
 function polar(rad,r=R){return{x:CX+Math.cos(rad)*r,y:CY+Math.sin(rad)*r};}
 function offsetToAngle(off){return(off/loopLen)*Math.PI*2-Math.PI/2;}
 function angleToOffset(rad){let a=rad+Math.PI/2;a=((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2);return(a/(Math.PI*2))*loopLen;}
-function clientToAngle(x,y){const rect=svg.getBoundingClientRect();const ux=x-(rect.left+CX*(rect.width/500));const uy=y-(rect.top+CY*(rect.height/500));return Math.atan2(uy,ux);}
+function clientToAngle(x,y){const rect=svg.getBoundingClientRect();const ux=x-(rect.left+CX*(rect.width/500));const uy=y-(rect.top+CY*(rect.height/500));return Math.atan2(uy,ux)-sysRot;}
 // ticks: quarter-second minors, 1s mids, 5s majors — re-rendered when loop length changes
 function renderTicks(){
   const g=$('ticks');g.innerHTML='';
@@ -107,7 +108,7 @@ renderTicks();
 // ===== markers & arcs =====
 let selected=null;
 function colorOf(i){return css(COLORS[i]);}
-function arcPath(a0,a1,r=R){
+function arcPath(a0,a1,r=R){ // r: orbit radius
   if(a1-a0>=Math.PI*2-0.01)a1=a0+Math.PI*2-0.01;
   const p0=polar(a0,r),p1=polar(a1,r),large=(a1-a0)%(Math.PI*2)>Math.PI?1:0;
   return `M ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 1 ${p1.x} ${p1.y}`;
@@ -117,12 +118,12 @@ function updateArc(i){
   if(!l.hasMarker||!l.buffer){if(el)el.remove();return;}
   if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('data-arc',i);el.setAttribute('class','arc');arcsG.appendChild(el);}
   const a0=offsetToAngle(l.startOffset),span=Math.min(1,durOf(l)/loopLen)*Math.PI*2;
-  el.setAttribute('d',arcPath(a0,a0+span));el.setAttribute('stroke',colorOf(i));
+  el.setAttribute('d',arcPath(a0,a0+span,RAD[i]));el.setAttribute('stroke',colorOf(i));
 }
 function updateAllArcs(){for(let i=0;i<PAD_COUNT;i++)updateArc(i);}
 function ripple(i){
   const l=state.layers[i];if(!l.hasMarker)return;
-  const p=polar(offsetToAngle(l.startOffset));
+  const p=polar(offsetToAngle(l.startOffset),RAD[i]);
   const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
   c.setAttribute('class','ripple');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',12);c.setAttribute('stroke',colorOf(i));
   c.animate([{opacity:0.9,r:12},{opacity:0,r:44}],{duration:900,easing:'ease-out'});
@@ -131,19 +132,20 @@ function ripple(i){
 function createOrMoveMarker(i,rad){
   const l=state.layers[i];l.hasMarker=true;l.startOffset=angleToOffset(rad);
   document.body.classList.add('has-markers');
-  const p=polar(rad);let el=markersG.querySelector(`[data-pad="${i}"]`);
+  const p=polar(rad,RAD[i]);let el=markersG.querySelector(`[data-pad="${i}"]`);
   if(!el){
     el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','marker');el.setAttribute('data-pad',i);
-    const hit=document.createElementNS('http://www.w3.org/2000/svg','circle');hit.setAttribute('class','hit');hit.setAttribute('r',26);
-    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('class','dot');dot.setAttribute('r',13);dot.setAttribute('stroke',colorOf(i));
+    const hit=document.createElementNS('http://www.w3.org/2000/svg','circle');hit.setAttribute('class','hit');hit.setAttribute('r',16);
+    const hl=document.createElementNS('http://www.w3.org/2000/svg','circle');hl.setAttribute('class','hl');hl.setAttribute('r',10);hl.setAttribute('cx',3);hl.setAttribute('cy',-3);hl.setAttribute('fill',colorOf(i));
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('class','dot');dot.setAttribute('r',10);dot.setAttribute('stroke',colorOf(i));
     const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.textContent=i+1;t.setAttribute('fill',colorOf(i));
-    el.appendChild(hit);el.appendChild(dot);el.appendChild(t);markersG.appendChild(el);
+    el.appendChild(hit);el.appendChild(hl);el.appendChild(dot);el.appendChild(t);markersG.appendChild(el);
     let dragging=false,moved=false;
     el.addEventListener('pointerdown',e=>{dragging=true;moved=false;el.setPointerCapture(e.pointerId);e.stopPropagation();});
     el.addEventListener('pointermove',e=>{if(!dragging)return;moved=true;createOrMoveMarker(i,clientToAngle(e.clientX,e.clientY));if(playing)rescheduleAll();});
-    el.addEventListener('pointerup',e=>{dragging=false;if(!moved)toggleSelect(i,el);});
+    el.addEventListener('pointerup',e=>{dragging=false;selectSound(i);});
   }
-  el.setAttribute('transform',`translate(${p.x},${p.y})`);
+  el.dataset.t=`translate(${p.x},${p.y})`;el.setAttribute('transform',el.dataset.t+` rotate(${-sysRot*180/Math.PI})`);
   updateArc(i);highlightPad(i,true,600);
 }
 function removeMarker(i){
@@ -152,6 +154,10 @@ function removeMarker(i){
   updateArc(i);deselect();
   if(!state.layers.some(x=>x.hasMarker))document.body.classList.remove('has-markers');
   if(playing)rescheduleAll();
+}
+function selectSound(i){
+  markersG.querySelectorAll('.marker').forEach(m=>m.classList.toggle('sel',+m.dataset.pad===i));
+  window.dispatchEvent(new CustomEvent('orbit:select',{detail:i}));
 }
 function toggleSelect(i,el){
   if(selected&&selected.i===i){removeMarker(i);return;}// second tap deletes
@@ -167,11 +173,10 @@ let lastPhase=0,raf=null;
 function startRAF(){
   const tick=()=>{
     if(playing){
-      const ph=getPhase(),rad=offsetToAngle(ph);
-      const p1=polar(rad,R+7),p2=polar(rad,R+19);
-      playhead.setAttribute('x1',p1.x);playhead.setAttribute('y1',p1.y);
-      playhead.setAttribute('x2',p2.x);playhead.setAttribute('y2',p2.y);
-      playhead.setAttribute('visibility','visible');
+      const ph=getPhase();
+      sysRot=-(ph/loopLen)*Math.PI*2;
+      sysG.setAttribute('transform',`rotate(${sysRot*180/Math.PI} ${CX} ${CY})`);
+      markersG.querySelectorAll('.marker').forEach(m=>m.setAttribute('transform',m.dataset.t+` rotate(${-sysRot*180/Math.PI})`));
       state.layers.forEach(l=>{
         if(!l.hasMarker||!l.buffer||l.mute)return;
         const crossed=lastPhase<=l.startOffset&&ph>l.startOffset||(lastPhase>ph&&(l.startOffset>lastPhase||l.startOffset<=ph));
@@ -183,7 +188,7 @@ function startRAF(){
           el.classList.toggle('live',active);}
       });
       lastPhase=ph;
-    }else{playhead.setAttribute('visibility','hidden');
+    }else{if(sysRot!==0){sysRot=0;sysG.setAttribute('transform','');markersG.querySelectorAll('.marker').forEach(m=>m.setAttribute('transform',m.dataset.t));}
       arcsG.querySelectorAll('.arc').forEach(a=>a.classList.remove('live'));}
     raf=requestAnimationFrame(tick);
   };
@@ -257,8 +262,8 @@ for(let i=0;i<PAD_COUNT;i++){
     $('pitl'+i).textContent='PIT '+(l.pitch>0?'+':'')+l.pitch;
     if(l.currentSrc)try{l.currentSrc.playbackRate.value=rateOf(l);}catch(_){}
     if(l.buffer){$('dur'+i).textContent=fmtDur(durOf(l));updateArc(i);}});
-  div.addEventListener('pointerenter',()=>{const el=markersG.querySelector(`[data-pad="${i}"]`);if(el)el.querySelector('.dot').setAttribute('r',17);});
-  div.addEventListener('pointerleave',()=>{const el=markersG.querySelector(`[data-pad="${i}"]`);if(el)el.querySelector('.dot').setAttribute('r',13);});
+  div.addEventListener('pointerenter',()=>{const el=markersG.querySelector(`[data-pad="${i}"]`);if(el){el.querySelector('.dot').setAttribute('r',13);el.querySelector('.hl').setAttribute('r',13);}});
+  div.addEventListener('pointerleave',()=>{const el=markersG.querySelector(`[data-pad="${i}"]`);if(el){el.querySelector('.dot').setAttribute('r',10);el.querySelector('.hl').setAttribute('r',10);}});
 }
 function highlightPad(i,on,ms){const p=$('pad'+i);if(!p)return;p.classList.toggle('hl',on);if(on&&ms)setTimeout(()=>p.classList.remove('hl'),ms);}
 async function loadFile(i,f){
@@ -272,6 +277,7 @@ async function loadFile(i,f){
   wireLayer(l);
   // auto-place a marker if none yet: even spacing
   if(!l.hasMarker){const used=state.layers.filter(x=>x.hasMarker).length;createOrMoveMarker(i,offsetToAngle((used*loopLen/PAD_COUNT)%loopLen));}
+  selectSound(i);
   if(playing)rescheduleAll();
 }
 // drag & drop anywhere
@@ -298,4 +304,8 @@ $('reverbSize').addEventListener('input',e=>{state.reverbSize=+e.target.value;$(
 $('reverbBloom').addEventListener('input',e=>{state.reverbBloom=+e.target.value;$('reverbBloomV').textContent=Math.round(state.reverbBloom*100);if(shimmerDepth)shimmerDepth.gain.value=state.reverbBloom*0.006;refreshIR();});
 
 window.addEventListener('pointerdown',()=>{ensureContext();if(ctx&&ctx.state==='suspended')ctx.resume();},{once:true});
+
+window.orbit={state,selectSound,removeMarker,
+  place(i){const l=state.layers[i];if(!l.buffer||l.hasMarker)return;const used=state.layers.filter(x=>x.hasMarker).length;createOrMoveMarker(i,offsetToAngle((used*loopLen/PAD_COUNT)%loopLen));selectSound(i);if(playing)rescheduleAll();},
+  dur(i){return fmtDur(durOf(state.layers[i]));}};
 })();

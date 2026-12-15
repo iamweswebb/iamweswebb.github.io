@@ -6,51 +6,54 @@
 <title>Bionic Reading</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,700;1,6..72,400&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--paper:#f6f1e7;--ink:#211d16;--faint:rgba(33,29,22,0.45);--line:rgba(33,29,22,0.14);--accent:#c04f15}
-body{background:var(--paper);color:var(--ink);font-family:'Newsreader',serif;min-height:100vh;min-height:100dvh}
-a{color:var(--accent)}a:hover{color:var(--ink)}
+:root{--paper:#EEF1F0;--ink:#1B2640;--dim:#4A5368;--line:#C9CFD3;--tang:#EE8A4B;--peri:#9DB0D8;--mint:#BFE0CF}
+body{background:var(--paper);color:var(--ink);font-family:"Inter Tight",system-ui,sans-serif;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
 .view{display:none}.view.active{display:block}
-/* ── input view ── */
-.wrap{max-width:640px;margin:0 auto;padding:9vh 24px 60px}
-.brand{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:var(--faint);margin-bottom:34px}
-h1{font-size:clamp(42px,8vw,64px);font-weight:400;line-height:1.05;letter-spacing:-0.01em;margin-bottom:14px}
+/* input */
+.wrap{max-width:680px;margin:0 auto;padding:7vh 24px 60px}
+h1{font:300 clamp(56px,11vw,88px)/.9 "Antonio","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:lowercase;padding-bottom:16px;border-bottom:1px solid var(--ink);margin-bottom:28px}
 h1 b{font-weight:700}
-.sub{font-size:19px;font-style:italic;color:var(--faint);margin-bottom:44px;line-height:1.5}
-textarea{width:100%;min-height:38vh;padding:22px;font-family:'Newsreader',serif;font-size:19px;line-height:1.65;color:var(--ink);background:rgba(255,255,255,0.55);border:1px solid var(--line);border-radius:4px;resize:vertical;outline:none;transition:border-color 0.15s}
-textarea:focus{border-color:var(--ink)}
-textarea::placeholder{color:rgba(33,29,22,0.3);font-style:italic}
-.go{margin-top:18px;width:100%;padding:18px;font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--paper);background:var(--ink);border:none;border-radius:4px;cursor:pointer;transition:background 0.15s}
-.go:hover{background:var(--accent)}
-.hint{margin-top:16px;font-family:'Space Grotesk',sans-serif;font-size:11px;letter-spacing:0.08em;color:var(--faint);text-align:center}
-/* ── reading view ── */
-.bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(to bottom,var(--paper) 60%,rgba(246,241,231,0));z-index:10}
-.bar button{font-family:'Space Grotesk',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;background:none;border:1px solid var(--line);border-radius:100px;padding:10px 20px;color:var(--ink);cursor:pointer;transition:all 0.15s;min-height:44px}
-.bar button:hover{border-color:var(--accent);color:var(--accent)}
-.page{max-width:33em;margin:0 auto;padding:110px 24px 30vh}
-.page p{font-size:21px;line-height:1.8;margin-bottom:1.2em;text-wrap:pretty}
-.page b{font-weight:700}
-@media(max-width:600px){.page p{font-size:19px}}
+.lbl{display:flex;align-items:baseline;gap:14px;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.2em;margin-bottom:12px}
+.lbl b{font-weight:500}
+textarea{display:block;width:100%;min-height:40vh;padding:20px 22px;font:400 19px/1.65 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:0;resize:vertical;outline:none}
+textarea:focus{box-shadow:inset 0 0 0 1px var(--ink)}
+textarea::placeholder{color:var(--dim);opacity:.6}
+.go{position:relative;isolation:isolate;margin-top:22px;width:100%;height:58px;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:0;cursor:pointer}
+.go::before{content:"";position:absolute;z-index:-1;inset:-1px;transform:translate(5px,-5px);background:var(--tang);transition:transform .15s}
+.go:hover::before{transform:translate(3px,-3px)}
+.go:active::before{transform:none}
+.go::after,.bar button::after{content:"";position:absolute;inset:-1px;border:1px solid var(--ink);pointer-events:none}
+.hint{margin-top:18px;font:400 10px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
+/* reading */
+.bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:linear-gradient(to bottom,var(--paper) 65%,rgba(238,241,240,0));z-index:10}
+.bar button{position:relative;isolation:isolate;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;background:transparent;border:1px solid transparent;border-radius:0;padding:0 18px;height:44px;color:var(--ink);cursor:pointer}
+.bar button::before{content:"";position:absolute;z-index:-1;inset:-1px;transform:translate(4px,-4px);background:transparent;transition:background .15s}
+.bar button:hover::before{background:var(--peri)}
+.bar button.done::before{background:var(--mint)}
+.page{max-width:34em;margin:0 auto;padding:110px 24px 30vh}
+.page p{font:300 21px/1.75 "Inter Tight",system-ui,sans-serif;margin-bottom:1.2em;text-wrap:pretty}
+.page b{font-weight:600}
+@media(max-width:600px){.page p{font-size:19px}.wrap{padding-top:5vh}}
 </style>
 </head>
 <body>
 
 <div class="view active" id="inputView">
   <div class="wrap">
-    <div class="brand">iamweswebb · experiment</div>
-    <h1><b>Bio</b>nic <b>Rea</b>ding</h1>
-    <p class="sub">Bold anchors at the front of each word pull your eyes through the text. Paste anything. Read it faster.</p>
-    <textarea id="inputText" placeholder="Paste your text here…"></textarea>
-    <button class="go" onclick="convert()">Read it →</button>
+    <h1><b>bio</b>nic <b>rea</b>ding</h1>
+    <div class="lbl"><b>01</b>TEXT</div>
+    <textarea id="inputText" placeholder="Paste anything"></textarea>
+    <button class="go" onclick="convert()">Read it</button>
     <p class="hint">Nothing leaves your browser.</p>
   </div>
 </div>
 
 <div class="view" id="readView">
   <div class="bar">
-    <button onclick="backToInput()">← New text</button>
+    <button onclick="backToInput()">New text</button>
     <button id="copyBtn" onclick="copyResult()">Copy</button>
   </div>
   <div class="page" id="output"></div>
@@ -90,8 +93,8 @@ async function copyResult(){
   }catch(e){
     try{ await navigator.clipboard.writeText(out.innerText); }catch(e2){}
   }
-  btn.textContent = 'Copied ✓';
-  setTimeout(()=>{ btn.textContent = 'Copy'; }, 1600);
+  btn.textContent = 'Copied'; btn.classList.add('done');
+  setTimeout(()=>{ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
 }
 </script>
 </body>
