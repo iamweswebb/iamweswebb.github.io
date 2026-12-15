@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#14110e">
+<meta name="theme-color" content="#EEF1F0">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400&display=swap" rel="stylesheet">
 <title>Pocket</title>
-<meta name="claude:search" content="Pocket is a touch-first virtual drummer, like a GarageBand Drummer you can jam with. Pick a genre and a vibe preset or drag an XY pad, sequence song sections, and play live with fill, hold, drop and energy controls. Dark warm interface with big tiles, sampled acoustic and lofi kits.">
+<meta name="claude:search" content="Pocket is a touch-first virtual drummer, like a GarageBand Drummer you can jam with. Pick a genre and a vibe preset or drag an XY pad, sequence song sections, and play live with fill, hold, drop and energy controls. Light hairline interface in navy and pastel with big tiles, sampled acoustic and lofi kits.">
 <style>
 :root{--bg:#14110e;--panel:#1d1915;--panel2:#28221c;--line:#3b322a;--ink:#f1e7d6;--dim:#9b8f7e;--acc:#ff8a3d;--acc2:#ffd27a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -161,13 +162,100 @@ footer{display:flex;align-items:stretch;gap:16px;padding:10px 20px;border-top:1p
 .li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-weight:500}
 .li .nm small{color:var(--dim);margin-left:8px}
 #toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#14110e;padding:14px 22px;border-radius:14px;z-index:20;pointer-events:none;transition:opacity .2s}
+/* ===== Night Swim theme (overrides) ===== */
+:root{--bg:#EEF1F0;--panel:transparent;--panel2:transparent;--line:#1B2640;--ink:#1B2640;--dim:#1B26408c;--acc:#9DB0D8;--acc2:#F7B58C;--tang:#EE8A4B;--peri:#9DB0D8;--mint:#BFE0CF;--pink:#F4C6C6;--numf:"Inter Tight",system-ui,sans-serif}
+html,body{background:#E4E9E8;color:var(--ink);font:400 15px/1.25 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em}
+#stage{background:var(--bg)}
+button{background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink);letter-spacing:.1em;text-transform:uppercase;font-size:14px}
+button:active{transform:none;background:linear-gradient(var(--mint),var(--mint)) 5px -5px/100% 100% no-repeat}
+button.on,.seg button.on{background:linear-gradient(var(--acc),var(--acc)) 5px -5px/100% 100% no-repeat;color:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.3}
+select,input[type=text]{background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink);font:400 14px "IBM Plex Mono",monospace}
+input[type=range]{accent-color:var(--ink)}
+/* header */
+header{border-bottom:1px solid var(--ink);gap:14px}
+.title{font:300 44px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase;margin-right:6px}
+#play{position:relative;isolation:isolate;width:60px;height:60px;border-radius:50%;background:transparent;border:0;padding:0;display:grid;place-items:center}
+#play::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
+#play svg{width:42%;height:42%;fill:var(--ink)}
+#play.on{background:transparent;color:var(--ink)}
+#play.on::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--tang);transform:translate(4px,-4px);z-index:-1}
+#genreBtn{font-size:15px;width:250px}
+#genreBtn small{color:var(--ink)}
+.grp button{font-size:22px;text-transform:none;border:0}
+#tap{border:1px solid var(--ink)!important;text-transform:uppercase;font-size:14px!important}
+.prow.pulse .seg button{font-size:13px;letter-spacing:.05em}
+.val{font:300 34px/1 var(--numf);letter-spacing:-.03em}
+header .seg{border:1px solid var(--ink);border-radius:0}
+header .seg button+button{border-left:1px solid var(--ink)}
+#menuBtn{text-transform:none}
+/* arrangement */
+#arr{border-bottom:1px solid var(--ink)}
+.blk{border:1px solid var(--ink);border-radius:0;background:linear-gradient(var(--c),var(--c)) 6px -6px/100% 100% no-repeat;color:var(--ink);text-transform:none;letter-spacing:.08em}
+.blk b{font:500 15px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.blk i{color:var(--ink);font-size:13px;opacity:.8}
+.blk.sel{border-width:2px;border-color:var(--ink)}
+.blk.live{background:var(--ink);color:var(--bg)}
+.blk.live i{color:var(--bg)}
+.blk.queued{border-style:dashed;border-width:2px;border-color:var(--ink)}
+.blk u{height:4px;background:var(--ink)}
+.blk.live u{background:var(--tang)}
+#addSec{border-style:dashed;font-weight:300}
+/* presets */
+.preset{border-radius:0;font-size:15px;letter-spacing:.14em}
+.preset.on{background:linear-gradient(var(--acc),var(--acc)) 6px -6px/100% 100% no-repeat}
+.mini{border:1px solid var(--ink);border-radius:0}
+.mini span{background:var(--ink)}
+.preset.on .mini{border-color:var(--ink)}.preset.on .mini span{background:var(--ink)}
+.preset.custom{border-style:dashed}
+.preset.custom .mini{background-image:linear-gradient(#1B264040 1px,transparent 1px),linear-gradient(90deg,#1B264040 1px,transparent 1px)}
+/* xy pad */
+#xy{border-radius:0;background-color:transparent;border:1px solid var(--ink);background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#1B264033 calc(25% - 1px) 25%),repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px),#1B264033 calc(25% - 1px) 25%);background-size:auto;background-position:0 0}
+#dot{width:30px;height:30px;margin:-15px 0 0 -15px;background:transparent;border:1.5px solid var(--ink);box-shadow:none}
+#dot::before{content:"";position:absolute;left:-6px;top:-14px;width:40px;height:40px;border-radius:50%;background:var(--acc);z-index:-1}
+#dot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink)}
+#xy{isolation:isolate}
+.mark{border:1px solid var(--ink);opacity:.45}
+.ax{color:var(--ink);font-size:12px;letter-spacing:.18em}
+#flipBack{background:var(--bg)}
+/* panel + perform */
+.row>label,.sm,.lv>span,.mini-row .sl span,#sheetBody h4{color:var(--ink);font-size:12px;letter-spacing:.18em}
+.pips{gap:7px}
+.pips i{width:3px;height:30px;border-radius:0;background:var(--ink);border:0;opacity:.25}
+.pips i.mid{height:46px;opacity:.5}
+.pips i.on{background:var(--ink);opacity:1}
+.enb{text-transform:none}
+.dotb{position:relative;isolation:isolate;border-radius:50%;background:transparent;border:1px solid #1B264059}
+.dotb i{background:var(--ink)}
+.dotb.on{background:transparent;border-color:var(--ink)}
+.dotb.on::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--acc);transform:translate(4px,-4px);z-index:-1}
+.dotb.on i{background:var(--ink)}
+.fillb{font:300 40px/1 "Antonio","Arial Narrow",sans-serif!important;letter-spacing:.04em}
+.fillb.go{background:linear-gradient(var(--tang),var(--tang)) 6px -6px/100% 100% no-repeat;color:var(--ink)}
+.holdb{font-size:18px!important}
+.drop.on{background:linear-gradient(var(--pink),var(--pink)) 6px -6px/100% 100% no-repeat;border-color:var(--ink);color:var(--ink)}
+.danger{color:#B4472E}
+/* footer lanes */
+footer{border-top:1px solid var(--ink)}
+#posSec{font:300 26px/1 var(--numf);letter-spacing:-.02em}
+#posBar{color:var(--ink);font-size:13px;letter-spacing:.12em}
+/* sheets + toast */
+#sheet{background:#EEF1F0d9}
+.sheetBox{background:var(--bg);border:1px solid var(--ink);border-radius:0}
+.sheetHead{border-bottom:1px solid var(--ink);font:500 15px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+.tile,.ktile{border-radius:0;font-size:14px}
+.kdel{border-radius:50%;background:var(--bg)}
+.note{color:var(--ink);opacity:.75;font-size:13px}
+.slot .smp.syn,.li .nm small{color:var(--ink);opacity:.6}
+#toast{background:var(--ink);color:var(--bg);border-radius:0;font-size:13px;letter-spacing:.12em}
 </style>
 </head>
 <body>
 <div id="stage">
 <div id="app">
  <header>
-  <button id="play">▶</button>
+  <div class="title">pocket</div>
+  <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
   <button id="genreBtn"><span id="genreName">Indie rock</span><small>▾</small></button>
   <div class="grp"><button id="bpmDn">−</button><div id="bpmVal" class="val">120</div><button id="bpmUp">+</button><button id="tap">Tap</button></div>
   <div class="seg" id="modeSeg"><button data-v="loop">Loop</button><button data-v="song">Song</button></div>
@@ -215,7 +303,7 @@ const SLOT_NAMES={kick:'Kick',snare:'Snare',rim:'Cross stick',clap:'Clap',hhc:'H
 const LVL={kick:1,snare:.9,rim:.55,clap:.8,hhc:.42,hho:.42,hhp:.34,ride:.46,bell:.42,crash:.55,tomH:.8,tomM:.8,tomL:.85,perc:.34};
 const GM={kick:36,snare:38,rim:37,clap:39,hhc:42,hho:46,hhp:44,ride:51,bell:53,crash:49,tomH:48,tomM:45,tomL:43,perc:70};
 const LANES=[['kick'],['snare','rim','clap'],['hhc','hho','hhp'],['ride','bell','crash'],['tomH','tomM','tomL'],['perc']];
-const LANE_COL=['#e2564b','#e3b456','#d9cdb8','#6f9cc7','#9b7ad6','#47b59a'];
+const LANE_COL=['#7F93C6','#F2A27A','#9DB0D8','#8FC3B0','#C9BEE6','#E9A3A3'];
 const LANE_OF={};LANES.forEach((l,i)=>l.forEach(s=>LANE_OF[s]=i));
 const FALLBACK={bell:['ride','crash'],hhp:['hhc'],rim:['snare'],clap:['snare'],tomM:['tomH','tomL'],tomH:['tomM','tomL'],tomL:['tomM','tomH'],perc:['hhc'],hho:['hhc'],ride:['crash','hhc'],crash:['ride']};
 
@@ -281,7 +369,7 @@ const HH=[[0,10],[0,7,10],[0,3,10],[0,6,10],[0,7,9,10],[0,3,8,10,11],[0,2,7,10,1
 const HH_HALF=[[0,10],[0,3,10],[0,6,11],[0,7,13],[0,3,6,11,14]];
 const KEEP_TK={jazz:1,flam:1,disco:1},KEEP_GROOVE={flam:1,disco:1};
 
-const TYPES={Intro:{c:'#6f9cc7',p:0,bars:4},Verse:{c:'#e3b456',p:1,bars:8},Pre:{c:'#e08447',p:2,bars:4,build:true},Chorus:{c:'#e2564b',p:3,bars:8,crash:true},Bridge:{c:'#9b7ad6',p:2,bars:8,feel:'half',crash:true},Breakdown:{c:'#c0413f',p:3,bars:4,feel:'half',crash:true},Solo:{c:'#47b59a',p:4,bars:8,crash:true},Outro:{c:'#7d8f9c',p:3,bars:4,crash:true}};
+const TYPES={Intro:{c:'#9DB0D8',p:0,bars:4},Verse:{c:'#BFE0CF',p:1,bars:8},Pre:{c:'#F4C6C6',p:2,bars:4,build:true},Chorus:{c:'#F7B58C',p:3,bars:8,crash:true},Bridge:{c:'#C9BEE6',p:2,bars:8,feel:'half',crash:true},Breakdown:{c:'#E9A3A3',p:3,bars:4,feel:'half',crash:true},Solo:{c:'#A8D4C9',p:4,bars:8,crash:true},Outro:{c:'#D5DBE3',p:3,bars:4,crash:true}};
 const TEMPLATES={jam:['Verse'],vc:['Intro','Verse','Chorus','Verse','Chorus','Outro'],full:['Intro','Verse','Pre','Chorus','Verse','Pre','Chorus','Bridge','Chorus','Chorus','Outro']};
 
 /* ============ state ============ */
@@ -722,7 +810,7 @@ function renderTop(){
  $('#genreName').textContent=GG().name;$('#bpmVal').textContent=Math.round(song.bpm);
  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===song.mode));
  $('#countBtn').classList.toggle('on',!!song.countIn);
- $('#play').textContent=E.playing?'■':'▶';$('#play').classList.toggle('on',E.playing);
+ $('#play').querySelector('path').setAttribute('d',E.playing?'M6 6h12v12H6z':'M8 5.5v13l11-6.5z');$('#play').setAttribute('aria-label',E.playing?'Stop':'Play');$('#play').classList.toggle('on',E.playing);
 }
 function tapBlock(i){if(E.playing&&ui.tapJump) jump(i);else if(i===ui.sel) sectionSheet();else {ui.sel=i;save();renderAll()}}
 function renderBlocks(){
@@ -804,12 +892,12 @@ function sizeCanvas(){const d=(window.devicePixelRatio||1)*SCALE;cv.width=Math.r
 function drawLanes(b,step){
  lastDraw={b:b,step:step};
  const W=cv.clientWidth,Hh=cv.clientHeight,n=LANES.length,lh=Hh/n;cx.clearRect(0,0,W,Hh);
- cx.fillStyle='rgba(255,255,255,.035)';for(let i=0;i<n;i+=2) cx.fillRect(0,i*lh,W,lh);
+ cx.fillStyle='rgba(27,38,64,.05)';for(let i=0;i<n;i+=2) cx.fillRect(0,i*lh,W,lh);
  if(!b) return;
  const cw=W/b.steps;
- cx.fillStyle='rgba(255,255,255,.05)';b.pulses.forEach((p,i)=>{if(i%2) cx.fillRect(p.st*cw,0,p.L*cw,Hh)});
- if(step>=0){cx.fillStyle='rgba(255,138,61,.2)';cx.fillRect(step*cw,0,cw,Hh)}
- b.hits.forEach(x=>{const li=LANE_OF[x.slot];cx.globalAlpha=.2+.8*x.v;cx.fillStyle=Math.floor(x.s)===step?'#ffd27a':LANE_COL[li];cx.fillRect(x.s*cw+1.5,li*lh+2,Math.max(2,cw-3),lh-4)});
+ cx.fillStyle='rgba(27,38,64,.045)';b.pulses.forEach((p,i)=>{if(i%2) cx.fillRect(p.st*cw,0,p.L*cw,Hh)});
+ if(step>=0){cx.fillStyle='rgba(238,138,75,.22)';cx.fillRect(step*cw,0,cw,Hh)}
+ b.hits.forEach(x=>{const li=LANE_OF[x.slot];cx.globalAlpha=.45+.55*x.v;cx.fillStyle=Math.floor(x.s)===step?'#1B2640':LANE_COL[li];cx.fillRect(x.s*cw+1.5,li*lh+2,Math.max(2,cw-3),lh-4)});
  cx.globalAlpha=1;
 }
 let liveIdx=-1;

@@ -3,141 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MÜTE</title>
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<title>müte</title>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#08080b;--panel:#0d0d10;--border:#1a1a22;--text:#a8a8b8;--dim:#3a3a48;--c1:#7eb8d4;--c2:#a8c5a0;--c3:#c4a882}
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px 50px;overflow-x:hidden}
-body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:0.016;pointer-events:none;z-index:1000}
-header{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
-.logo{font-family:'Share Tech Mono',monospace;font-size:1.7rem;letter-spacing:0.4em;color:var(--c1);text-shadow:0 0 28px rgba(126,184,212,0.22)}
-.subtitle{font-size:0.62rem;letter-spacing:0.22em;color:var(--dim);text-transform:uppercase;text-align:right}
-/* ── SCREEN / VISUALIZER ── */
-.screen-wrap{width:100%;max-width:560px;position:relative;margin-bottom:12px}
-.screen{width:100%;aspect-ratio:16/8;background:#060609;border:1px solid var(--border);border-radius:4px;position:relative;overflow:hidden}
-.blobs{position:absolute;inset:-20%;filter:blur(34px) saturate(1.2);opacity:0;transition:opacity 2.5s ease}
-body.playing .blobs{opacity:1}
-.blob{position:absolute;border-radius:50%}
-.blob.b1{width:60%;height:90%;left:-6%;top:-16%;background:radial-gradient(circle at 40% 40%,rgba(126,184,212,0.55),transparent 65%);animation:d1 18s ease-in-out infinite alternate}
-.blob.b2{width:52%;height:82%;right:-4%;bottom:-14%;background:radial-gradient(circle at 55% 50%,rgba(168,197,160,0.45),transparent 65%);animation:d2 23s ease-in-out infinite alternate}
-.blob.b3{width:42%;height:70%;left:34%;top:26%;background:radial-gradient(circle at 50% 50%,rgba(196,168,130,0.38),transparent 65%);animation:d3 29s ease-in-out infinite alternate}
-@keyframes d1{from{transform:translate(0,0) scale(1)}to{transform:translate(26%,18%) scale(1.25)}}
-@keyframes d2{from{transform:translate(0,0) scale(1.15)}to{transform:translate(-22%,-16%) scale(0.9)}}
-@keyframes d3{from{transform:translate(0,0) scale(0.9)}to{transform:translate(-18%,14%) scale(1.3)}}
-.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,0.16) 2px 3px);pointer-events:none}
-.screen-label{position:absolute;top:7px;left:11px;font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.2em;color:var(--dim);z-index:2}
-.screen-status{position:absolute;top:7px;right:11px;font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.2em;color:var(--dim);z-index:2;transition:color 0.5s}
-body.playing .screen-status{color:var(--c1);text-shadow:0 0 10px rgba(126,184,212,0.5)}
-.screen-count{position:absolute;bottom:8px;right:11px;font-family:'Share Tech Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--dim);z-index:2}
-body.playing .screen-count{color:var(--text)}
-/* ── TRANSPORT ── */
-.transport{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:16px;display:flex;align-items:center;gap:18px;margin-bottom:12px}
-.power{width:74px;height:74px;border-radius:50%;border:1px solid var(--border);background:#0a0a0d;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.25s;flex-shrink:0;-webkit-tap-highlight-color:transparent}
-.power svg{stroke:var(--dim);stroke-width:2;fill:none;stroke-linecap:round;transition:stroke 0.25s;width:26px;height:26px}
-.power:hover{border-color:var(--c1)}
-.power:hover svg{stroke:var(--text)}
-body.playing .power{border-color:var(--c1);box-shadow:0 0 18px rgba(126,184,212,0.25),inset 0 0 14px rgba(126,184,212,0.07);animation:pulse 5s ease-in-out infinite}
-body.playing .power svg{stroke:var(--c1)}
-@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(126,184,212,0.18),inset 0 0 12px rgba(126,184,212,0.05)}50%{box-shadow:0 0 30px rgba(126,184,212,0.4),inset 0 0 18px rgba(126,184,212,0.12)}}
-.transport-info{flex:1;display:flex;flex-direction:column;gap:9px}
-.t-label{font-family:'Share Tech Mono',monospace;font-size:0.52rem;letter-spacing:0.22em;color:var(--dim);text-transform:uppercase}
-.timer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.timer-btn{padding:9px 4px;border:1px solid var(--border);background:#0a0a0d;border-radius:3px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:0.58rem;letter-spacing:0.12em;color:var(--dim);transition:all 0.15s;text-align:center;min-height:38px;-webkit-tap-highlight-color:transparent}
-.timer-btn:hover{border-color:var(--c1);color:var(--text)}
-.timer-btn.selected{border-color:var(--c1);color:var(--c1);background:rgba(126,184,212,0.07)}
-/* ── TONE CHANNELS ── */
-.section-label{width:100%;max-width:560px;font-family:'Share Tech Mono',monospace;font-size:0.5rem;letter-spacing:0.25em;color:var(--dim);opacity:0.5;margin-bottom:5px}
-.tones{width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px}
-.tone{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center;transition:border-color 0.4s}
-.tone[data-t="0"]{--oc:var(--c1)}
-.tone[data-t="1"]{--oc:var(--c2)}
-.tone[data-t="2"]{--oc:var(--c3)}
-body.playing .tone{border-color:color-mix(in srgb,var(--oc) 30%,transparent)}
-.tone-id{display:flex;flex-direction:column;gap:2px;min-width:74px}
-.tone-name{font-family:'Share Tech Mono',monospace;font-size:0.58rem;letter-spacing:0.24em;color:var(--oc);opacity:0.85}
-.tone-freq{font-family:'Share Tech Mono',monospace;font-size:0.48rem;letter-spacing:0.12em;color:var(--dim)}
-.tone input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;outline:none;cursor:pointer}
-.tone input[type=range]::-webkit-slider-runnable-track{background:var(--border);height:2px;border-radius:1px}
-.tone input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--oc);margin-top:-7px;box-shadow:0 0 8px color-mix(in srgb,var(--oc) 55%,transparent)}
-.tone input[type=range]::-moz-range-track{background:var(--border);height:2px;border-radius:1px}
-.tone input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--oc);border:none;box-shadow:0 0 8px color-mix(in srgb,var(--oc) 55%,transparent)}
-.tone-val{font-family:'Share Tech Mono',monospace;font-size:0.58rem;color:var(--oc);min-width:30px;text-align:right}
-footer{width:100%;max-width:560px;margin-top:16px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:0.45rem;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase}
-footer a{color:var(--dim);text-decoration:none}
-footer a:hover{color:var(--c1)}
+:root{color-scheme:light;--ink:#1B2640;--paper:#EEF1F0;--tang:#EE8A4B}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--paper)}
+body{margin:0;color:var(--ink);font:400 11px/1.5 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;min-height:100dvh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation;background:transparent;border:0;padding:0}
+:focus-visible{outline:1px dashed var(--ink);outline-offset:4px}
+canvas{display:block}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:20px 24px}
+.top h1{margin:0;font:300 52px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:8px 24px 64px}
+.grillwrap{position:relative;width:min(78vw,420px);aspect-ratio:1}
+#grill{position:absolute;inset:0;width:100%;height:100%}
+.grillwrap .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.dials{display:grid;grid-template-columns:repeat(3,96px);gap:36px;justify-content:center}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:ns-resize;touch-action:none}
+.dial canvas{width:72px;height:72px}
+.dial .hz{font-weight:500}
+.dial.drag .hz{background:var(--ink);color:var(--paper);padding:0 4px}
+.play{position:relative;isolation:isolate;width:72px;height:72px;border-radius:50%;display:grid;place-items:center}
+.play::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
+.play.on::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--tang);transform:translate(5px,-5px);z-index:-1}
+.play svg{width:38%;height:38%;fill:var(--ink)}
+footer{display:flex;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--ink);font-size:10px;letter-spacing:.2em}
+footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline}
+@media (max-width:420px){.dials{grid-template-columns:repeat(3,80px);gap:18px}.dial canvas{width:64px;height:64px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">MÜTE</div>
-  <div class="subtitle">Focus drone<br>One sound · no decisions</div>
-</header>
-
-<div class="screen-wrap">
-  <div class="screen">
-    <div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
-    <div class="scanlines"></div>
-    <div class="screen-label">FIELD</div>
-    <div class="screen-status" id="status">STANDBY</div>
-    <div class="screen-count" id="countdown"></div>
-  </div>
-</div>
-
-<div class="transport">
-  <button class="power" id="playBtn" aria-label="Power">
-    <svg id="iconPlay" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"></polygon></svg>
-    <svg id="iconPause" viewBox="0 0 24 24" style="display:none"><line x1="8" y1="5" x2="8" y2="19"></line><line x1="16" y1="5" x2="16" y2="19"></line></svg>
-  </button>
-  <div class="transport-info">
-    <div class="t-label">Auto-stop</div>
-    <div class="timer-grid">
-      <button class="timer-btn selected" data-min="0">&#8734;</button>
-      <button class="timer-btn" data-min="25">25:00</button>
-      <button class="timer-btn" data-min="50">50:00</button>
-    </div>
-  </div>
-</div>
-
-<div class="section-label">TONE CHANNELS</div>
-<div class="tones">
-  <div class="tone" data-t="0">
-    <div class="tone-id"><span class="tone-name">TONE 01</span><span class="tone-freq">426 HZ</span></div>
-    <input id="t1" type="range" min="0" max="1" step="0.01" value="0.5">
-    <span class="tone-val" id="v1">50</span>
-  </div>
-  <div class="tone" data-t="1">
-    <div class="tone-id"><span class="tone-name">TONE 02</span><span class="tone-freq">213 HZ</span></div>
-    <input id="t2" type="range" min="0" max="1" step="0.01" value="0.5">
-    <span class="tone-val" id="v2">50</span>
-  </div>
-  <div class="tone" data-t="2">
-    <div class="tone-id"><span class="tone-name">TONE 03</span><span class="tone-freq">852 HZ</span></div>
-    <input id="t3" type="range" min="0" max="1" step="0.01" value="0.5">
-    <span class="tone-val" id="v3">50</span>
-  </div>
-</div>
-
-<footer>
-  <span>ADHD MUTE · v2</span>
-  <span><a href="../experiments.html">IAMWESWEBB</a></span>
-</footer>
+<header class="top"><h1>müte</h1></header>
+<main>
+ <div class="grillwrap">
+  <canvas id="grill" role="img" aria-label="Speaker grill"></canvas>
+  <button class="play" id="playBtn" aria-label="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 5.5v13l11-6.5z"/></svg></button>
+ </div>
+ <div class="dials" id="dials"></div>
+</main>
 
 <script>
 const FREQS = [426, 213, 852];
 const FADE_IN = 2.5, FADE_OUT = 1.8;
+const INK='#1B2640',PAPER='#EEF1F0',COLS=['#9DB0D8','#BFE0CF','#F4C6C6'];
 let ctx = null, master = null, toneGains = [], oscs = [], playing = false, stopping = false;
-let timerMin = 0, timerEnd = null, timerTick = null;
-const sliders = [document.getElementById('t1'), document.getElementById('t2'), document.getElementById('t3')];
-const vals = [document.getElementById('v1'), document.getElementById('v2'), document.getElementById('v3')];
-const statusEl = document.getElementById('status');
-const countdownEl = document.getElementById('countdown');
-const iconPlay = document.getElementById('iconPlay');
-const iconPause = document.getElementById('iconPause');
+const levels=[.5,0,0];
+const $=s=>document.querySelector(s),cl=v=>Math.max(0,Math.min(1,v));
+const DPR=()=>Math.min(2,devicePixelRatio||1);
+function fit(c){const d=DPR(),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,W,H]}
 
 function setIcons(on){
-  iconPlay.style.display = on ? 'none' : 'block';
-  iconPause.style.display = on ? 'block' : 'none';
+  $('#playIcon').setAttribute('d',on?'M6 6h12v12H6z':'M8 5.5v13l11-6.5z');
+  $('#playBtn').classList.toggle('on',on);$('#playBtn').setAttribute('aria-label',on?'Stop':'Start');
 }
 function start(){
   if(playing || stopping) return;
@@ -149,7 +67,7 @@ function start(){
   toneGains = []; oscs = [];
   FREQS.forEach((f, i) => {
     const g = ctx.createGain();
-    g.gain.setValueAtTime(parseFloat(sliders[i].value), ctx.currentTime);
+    g.gain.setValueAtTime(levels[i], ctx.currentTime);
     const o = ctx.createOscillator();
     o.type = 'sine';
     o.frequency.setValueAtTime(f, ctx.currentTime);
@@ -157,21 +75,15 @@ function start(){
     toneGains.push(g); oscs.push(o);
   });
   playing = true;
-  document.body.classList.add('playing');
-  statusEl.textContent = 'RUNNING';
   setIcons(true);
-  if(timerMin > 0) armTimer();
 }
 function stop(){
   if(!playing || stopping) return;
   stopping = true;
-  clearTimer();
   const t = ctx.currentTime;
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
   master.gain.exponentialRampToValueAtTime(0.0001, t + FADE_OUT);
-  document.body.classList.remove('playing');
-  statusEl.textContent = 'STANDBY';
   setIcons(false);
   const oldCtx = ctx, oldOscs = oscs;
   setTimeout(() => {
@@ -181,30 +93,60 @@ function stop(){
   ctx = null; master = null; toneGains = []; oscs = []; playing = false;
   setTimeout(() => { stopping = false; }, FADE_OUT * 1000 + 200);
 }
-document.getElementById('playBtn').addEventListener('click', () => playing ? stop() : start());
-sliders.forEach((s, i) => s.addEventListener('input', e => {
-  vals[i].textContent = Math.round(e.target.value * 100);
-  if(toneGains[i]) toneGains[i].gain.setTargetAtTime(parseFloat(e.target.value), ctx.currentTime, 0.05);
-}));
-document.querySelectorAll('.timer-btn').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  timerMin = parseInt(btn.dataset.min);
-  if(playing){ clearTimer(); if(timerMin > 0) armTimer(); }
-}));
-function armTimer(){
-  timerEnd = Date.now() + timerMin * 60000;
-  timerTick = setInterval(() => {
-    const left = timerEnd - Date.now();
-    if(left <= 0){ stop(); return; }
-    const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
-    countdownEl.textContent = m + ':' + String(s).padStart(2, '0');
-  }, 250);
+$('#playBtn').addEventListener('click', () => playing ? stop() : start());
+
+// ── dials (Lull style): hairline knob, colour arc shows level
+const dials=[];
+function drawDial(x,S,v,col){
+  const c=S/2,A=e=>(-225+e*270)*Math.PI/180;x.clearRect(0,0,S,S);x.lineCap='butt';
+  if(v>.004){x.strokeStyle=col;x.lineWidth=S*.1;x.beginPath();x.arc(c+3,c-3,S*.36,A(0),A(v));x.stroke()}
+  x.strokeStyle=INK;x.lineWidth=1;for(let i=0;i<=10;i++){const a=A(i/10),r0=i%5?S*.43:S*.41;x.beginPath();x.moveTo(c+Math.cos(a)*r0,c+Math.sin(a)*r0);x.lineTo(c+Math.cos(a)*S*.47,c+Math.sin(a)*S*.47);x.stroke()}
+  x.lineWidth=.8;x.setLineDash([8,3,2,3]);x.globalAlpha=.6;x.beginPath();x.moveTo(c-S*.38,c);x.lineTo(c+S*.38,c);x.moveTo(c,c-S*.38);x.lineTo(c,c+S*.38);x.stroke();x.globalAlpha=1;
+  x.setLineDash([1.5,3]);x.beginPath();x.arc(c,c,S*.22,0,6.2832);x.stroke();x.setLineDash([]);
+  x.lineWidth=1;x.beginPath();x.arc(c,c,S*.3,0,6.2832);x.stroke();
+  const a=A(v);x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(c,c);x.lineTo(c+Math.cos(a)*S*.28,c+Math.sin(a)*S*.28);x.stroke();
+  x.fillStyle=INK;x.beginPath();x.arc(c,c,2,0,6.2832);x.fill();
 }
-function clearTimer(){
-  if(timerTick){ clearInterval(timerTick); timerTick = null; }
-  countdownEl.textContent = '';
+FREQS.forEach((f,i)=>{
+  const el=document.createElement('div');el.className='dial';el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-label','Tone '+(i+1)+', '+f+' hertz');
+  el.innerHTML=`<canvas></canvas><span class="hz">${f} HZ</span><span class="val"></span>`;$('#dials').appendChild(el);
+  const c=el.querySelector('canvas'),val=el.querySelector('.val');
+  const draw=()=>{const [x,S]=fit(c);drawDial(x,S,levels[i],COLS[i]);const s=String(Math.round(levels[i]*100)).padStart(2,'0');val.textContent=s;el.setAttribute('aria-valuenow',Math.round(levels[i]*100));el.setAttribute('aria-valuetext',s)};
+  const set=v=>{levels[i]=cl(v);if(toneGains[i])toneGains[i].gain.setTargetAtTime(levels[i],ctx.currentTime,.05);draw()};
+  let y0=0,v0=0;
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('drag');y0=e.clientY;v0=levels[i]});
+  el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))set(v0+(y0-e.clientY)/160)});
+  el.addEventListener('pointerup',()=>el.classList.remove('drag'));
+  el.addEventListener('wheel',e=>{e.preventDefault();set(levels[i]-e.deltaY/1200)},{passive:false});
+  el.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'||e.key==='ArrowUp'?.02:e.key==='ArrowLeft'||e.key==='ArrowDown'?-.02:0;if(d){set(levels[i]+d);e.preventDefault()}});
+  el.setAttribute('aria-valuemin',0);el.setAttribute('aria-valuemax',100);
+  dials.push(draw);
+});
+new ResizeObserver(()=>dials.forEach(d=>d())).observe(document.body);
+
+// ── speaker grill: holes swell in slow waves travelling outward
+const RINGS=9;let holes=null,holesFor=0;
+function buildHoles(R){holes=[{d:0,a:0}];const s=R/(RINGS+.5);
+  for(let k=1;k<=RINGS;k++){const n=Math.max(6,Math.round(2*Math.PI*k*.95)),off=(k%2)*.5;for(let j=0;j<n;j++){const a=(j+off)/n*6.2832;holes.push({d:k*s,a,k})}}holesFor=R}
+let fade=0,t=0,last=performance.now();
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  fade+=((playing?1:0)-fade)*Math.min(1,dt/(playing?1.2:.9));t+=dt;
+  const [x,W,H]=fit($('#grill')),R=Math.min(W,H)/2-4,c=W/2;
+  if(holesFor!==R)buildHoles(R);
+  x.clearRect(0,0,W,H);x.fillStyle=INK;
+  const s=R/(RINGS+.5),base=s*.27,sum=levels[0]+levels[1]+levels[2]||1,clear=$('#playBtn').clientWidth/2+s*.55;
+  // each tone drives its own slow wave; pitch sets its wavelength
+  const waves=[[levels[0],.9,.55],[levels[1],.5,.32],[levels[2],1.6,.9]];
+  for(const h of holes){
+    if(h.d<clear)continue;
+    let w=0;for(const [l,k,sp] of waves)if(l>0)w+=l*(.5+.5*Math.sin(h.d/s*k*1.2-t*sp*2.4));
+    const r=base*(.72+fade*.55*(w/sum));
+    x.beginPath();x.arc(c+Math.cos(h.a)*h.d,c+Math.sin(h.a)*h.d,r,0,6.2832);x.fill();
+  }
+  requestAnimationFrame(frame);
 }
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
