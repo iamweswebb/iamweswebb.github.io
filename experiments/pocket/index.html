@@ -59,12 +59,10 @@ header .seg button{border:none;border-radius:0}
 .blk.live u{background:#14110e}
 #addSec{height:74px;width:74px;padding:0;font-size:32px;flex:none;border-style:dashed}
 main{display:grid;grid-template-columns:540px minmax(0,1fr);gap:24px;padding:16px 20px;min-height:0}
-#vibe{perspective:1600px;min-height:0}
-#card{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
-#card.flip,#rcard.flip{transform:rotateY(180deg)}
-.flip>.front,#card:not(.flip)>.back,#rcard:not(.flip)>.back{pointer-events:none}
-#rwrap{perspective:1600px;min-height:0;min-width:0}
-#rcard{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+#vibe{min-height:0}
+#card,#rcard{position:relative;width:100%;height:100%}
+.flip>.front,#card:not(.flip)>.back,#rcard:not(.flip)>.back{display:none}
+#rwrap{min-height:0;min-width:0}
 #panel{height:100%}
 #perform{height:100%;display:flex;flex-direction:column;gap:14px}
 .prow{display:flex;gap:14px;flex:1;min-height:0}
@@ -84,8 +82,7 @@ main{display:grid;grid-template-columns:540px minmax(0,1fr);gap:24px;padding:16p
 .pips i.on{background:var(--acc);border-color:var(--acc)}
 #viewSeg{flex:none}
 #viewSeg button{height:74px;padding:0 22px}
-.face{position:absolute;top:0;left:0;right:0;bottom:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.back{transform:rotateY(180deg)}
+.face{position:absolute;top:0;left:0;right:0;bottom:0}
 #presets{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:14px;height:100%}
 .preset{height:auto;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;padding:16px 18px;font-size:21px;border-radius:18px;white-space:normal}
 .mini{position:relative;width:34px;height:34px;border:2px solid var(--line);border-radius:8px;align-self:flex-end}
@@ -510,7 +507,7 @@ class Performer{
 
 /* ============ audio ============ */
 const LOOK=0.15;
-const BUILD='2026.12.15a';
+const BUILD='2026.12.15b';
 const E={ctx:null,master:null,playing:false,cur:null,timer:null,perf:null,openRef:{cur:null},live:[],vis:[],nextStart:0,ending:false,stopTime:0};
 const KIT={name:'Synth',slots:{},vol:{},tune:{}};
 const kitBuf={},synthBuf={};
@@ -697,7 +694,12 @@ function toggleHold(){if(!E.playing||!E.perf){toast('Press play first');return}c
 function nudge(d){song.energy=clamp(Math.round(((song.energy||0)+d*.15)*100)/100,-.45,.45);save();if(E.perf) E.perf.energy=song.energy;if(E.perf&&E.perf.hold) E.perf.holdBar=null;renderPerform();renderPanel()}
 function energyPips(){const en=song.energy||0;const lit=i=>i===0||(i<0&&en<=i*.15+1e-6)||(i>0&&en>=i*.15-1e-6);return h('div',{class:'pips'},[-3,-2,-1,0,1,2,3].map(i=>h('i',{class:(i===0?'mid':'')+(lit(i)?' on':'')})))}
 function setFxLevel(k,v){song[k]=v;save();if(E.fx) E.fx.set(song.space||0,song.tape||0);renderPerform()}
-function applyRFlip(){$('#rcard').classList.toggle('flip',!!ui.rflip);document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='perform')===!!ui.rflip))}
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flipCard(el,on){if(el.classList.contains('flip')===on) return;clearTimeout(el._ft);
+ if(RM){el.classList.toggle('flip',on);return}
+ el.style.transition='transform .14s ease-in,opacity .14s ease-in';el.style.transform='scaleX(.04)';el.style.opacity='.4';
+ el._ft=setTimeout(()=>{el.classList.toggle('flip',on);el.style.transition='transform .2s cubic-bezier(.2,.8,.3,1),opacity .2s';el.style.transform='scaleX(1)';el.style.opacity='1'},140)}
+function applyRFlip(){flipCard($('#rcard'),!!ui.rflip);document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='perform')===!!ui.rflip))}
 function liveSection(){const b=E.cur;if(E.playing&&b&&song.sections[b.secIdx]&&!b.countIn&&!b.final) return song.sections[b.secIdx];return sel()}
 function renderPerform(){
  const P=$('#perform');if(!P) return;P.innerHTML='';
@@ -737,9 +739,9 @@ function renderPresets(){
  });
  const cm=h('span',{class:'mini'},h('span',{style:'left:'+(S.busy*100)+'%;top:'+((1-S.loud)*100)+'%'}));
  P.appendChild(h('button',{class:'preset custom'+(S.preset<0?' on':''),onclick:()=>setFlip(true)},h('span',null,'Custom'),cm));
- $('#card').classList.toggle('flip',!!ui.flip);
+
 }
-function setFlip(v){ui.flip=v;save();$('#card').classList.toggle('flip',v);if(v) renderXY()}
+function setFlip(v){ui.flip=v;save();flipCard($('#card'),v);if(v) renderXY()}
 function renderXY(){
  const S=sel();const d=$('#dot');d.style.left=(S.busy*100)+'%';d.style.top=((1-S.loud)*100)+'%';
  const M=$('#marks');M.innerHTML='';GG().presets.forEach(p=>M.appendChild(h('div',{class:'mark',style:'left:'+(p[2]*100)+'%;top:'+((1-p[1])*100)+'%'})));
@@ -1081,7 +1083,7 @@ window.androidBack=function(){if(!$('#sheet').classList.contains('hidden')){clos
 loadLib();
 BUILTIN_SAMPLES.forEach(x=>LIB.push({name:x.name,path:x.pack+'/'+x.name,pack:x.pack,cat:x.cat,b64:x.b64}));
 if(!loadState()){newSong('jam','indie');ui={sel:0,tapJump:true,master:.75,flip:false}}
-renderAll();onResize();setTimeout(onResize,50);requestAnimationFrame(frame);
+$('#card').classList.toggle('flip',!!ui.flip);$('#rcard').classList.toggle('flip',!!ui.rflip);renderAll();onResize();setTimeout(onResize,50);requestAnimationFrame(frame);
 </script>
 </body>
 </html>
