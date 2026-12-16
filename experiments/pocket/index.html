@@ -641,8 +641,10 @@ function mkComp(ctx){const c=ctx.createDynamicsCompressor();c.threshold.value=-1
 async function ensureAudio(){
  if(!E.ctx){
   const AC=window.AudioContext||window.webkitAudioContext;
+  try{if(navigator.audioSession) navigator.audioSession.type='playback'}catch(e){}
   E.ctx=new AC({latencyHint:'interactive'});
   const r=E.ctx.resume();
+  try{const sb=E.ctx.createBufferSource();sb.buffer=E.ctx.createBuffer(1,1,E.ctx.sampleRate);sb.connect(E.ctx.destination);sb.start(0)}catch(e){}
   E.fx=buildFx(E.ctx);E.fx.set(song.space||0,song.tape||0);E.master=E.ctx.createGain();E.master.gain.value=ui.master;E.master.connect(E.fx.input);E.fx.output.connect(E.ctx.destination);
   await r;
   await buildSynthKit();
@@ -650,6 +652,7 @@ async function ensureAudio(){
  }
  if(E.ctx.state!=='running') await E.ctx.resume();
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&E.ctx&&E.ctx.state!=='running') E.ctx.resume().catch(()=>{})});
 function bufPeak(buf){let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=2){const a=Math.abs(d[i]);if(a>pk) pk=a}}return pk}
 async function decodeEntry(sl){
  if(sl.rr){let pk=0;const groups=[];for(const grp of sl.rr){const g=[];for(const L of grp){const b=await decode(L.data);g.push({buf:b,vref:L.vel||.9});pk=Math.max(pk,bufPeak(b))}g.sort((a,c)=>a.vref-c.vref);groups.push(g)}return {rr:groups,i:0,_norm:pk>0?Math.min(6,.9/pk):1}}
@@ -660,8 +663,9 @@ function fbLabel(slot){if(Object.keys(kitBuf).length){const f=FALLBACK[slot]||[]
 function bufFor(slot){if(kitBuf[slot]) return kitBuf[slot];if(Object.keys(kitBuf).length){const f=FALLBACK[slot]||[];for(let i=0;i<f.length;i++) if(kitBuf[f[i]]) return kitBuf[f[i]]}return synthBuf[slot]}
 const PITCHED={kick:1,snare:1,tomH:1,tomM:1,tomL:1,rim:1,clap:1};
 const TONE_LO={kick:900,snare:1800,rim:2200,clap:1800,hhc:3500,hho:3500,hhp:3000,ride:3000,bell:3500,crash:2500,tomH:1200,tomM:1100,tomL:900,perc:3000};
+const DBG={on:/[?&]debug/.test(location.search),fail:[],hits:{},src:{}};
 function voice(slot,time,v,rate,ctx,dest,ref,live){
- const ent=bufFor(slot);if(!ent) return;
+ const ent=bufFor(slot);DBG.hits[slot]=(DBG.hits[slot]||0)+1;if(!ent){DBG.src[slot]='none';return}DBG.src[slot]=kitBuf[slot]?'kit':Object.keys(kitBuf).length&&ent!==synthBuf[slot]?'fallback':'synth';
  let buf=ent,vel=Math.pow(v,1.6),layered=false;
  if(ent.rr){const grp=ent.rr[(ent.i++)%ent.rr.length];layered=grp.length>1;let L=grp[0],bd=9;for(let i=0;i<grp.length;i++){const d=Math.abs(grp[i].vref-v);if(d<bd){bd=d;L=grp[i]}}buf=L.buf;vel=Math.pow(clamp(v/L.vref,0,1.5),1.6)}
  const src=ctx.createBufferSource();src.buffer=buf;
@@ -1008,7 +1012,7 @@ function persistKit(){idbPut('__active',kitObj()).catch(()=>{})}
 async function applyKitObj(o){
  for(const k in kitBuf) delete kitBuf[k];
  KIT.name=o.name||'Kit';KIT.slots={};KIT.vol=o.vol||{};KIT.tune=o.tune||{};
- for(const s in (o.slots||{})){const sl=o.slots[s];if(!sl||(!sl.data&&!sl.rr)) continue;try{kitBuf[s]=await decodeEntry(sl);KIT.slots[s]=sl}catch(e){}}
+ for(const s in (o.slots||{})){const sl=o.slots[s];if(!sl||(!sl.data&&!sl.rr)){DBG.fail.push(s+': empty');continue}try{kitBuf[s]=await decodeEntry(sl);KIT.slots[s]=sl}catch(e){DBG.fail.push(s+': '+((e&&e.message)||e))}}
 }
 const BS={};BUILTIN_SAMPLES.forEach(x=>BS[x.id]=x);
 function builtinObj(k){const slots={};for(const s in k.slots){const x=BS[k.slots[s]];if(x) slots[s]={name:x.pack+' '+x.name,data:b642ab(x.b64)}}return {name:k.name,vol:k.vol||{},tune:k.tune||{},slots:slots}}
@@ -1200,6 +1204,8 @@ const upd=r=>{const mn=+r.min||0,mx=r.max===''?100:+r.max,p=mx>mn?(+r.value-mn)/
 document.addEventListener('input',e=>{if(e.target.type==='range')upd(e.target)},true);
 setInterval(()=>document.querySelectorAll('input[type=range]').forEach(upd),400);
 })();
+if(DBG.on){const d=document.createElement('pre');d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;margin:0;padding:8px;background:#121212;color:#cfe;font:10px/1.35 ui-monospace,monospace;max-width:94vw;white-space:pre-wrap;border-radius:5px;opacity:.92;pointer-events:none';document.body.appendChild(d);
+ setInterval(()=>{const c=E.ctx;d.textContent=['ua '+navigator.userAgent.replace(/.*?(iPhone OS [\d_]+|Android [\d.]+|Mac OS X [\d_]+|Windows NT [\d.]+).*?((CriOS|Chrome|Version|Silk)\/[\d.]+)?.*/,'$1 $2'),'ctx '+(c?c.state+' '+c.sampleRate+'Hz base '+(c.baseLatency||0).toFixed(3)+' t '+c.currentTime.toFixed(1):'none')+' session '+(navigator.audioSession?navigator.audioSession.type:'n/a'),'kit '+KIT.name+' ['+Object.keys(kitBuf).join(' ')+']','fail '+(DBG.fail.join(', ')||'none'),'hits '+Object.keys(DBG.hits).map(k=>k+':'+DBG.hits[k]+'/'+DBG.src[k]).join(' ')].join('\n')},500)}
 </script>
 </body>
 </html>

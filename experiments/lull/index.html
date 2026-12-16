@@ -132,9 +132,10 @@ button:active{background:var(--edge)}
 .dm{display:block}
 .d-tempo .dm{height:calc(var(--u)*30)}
 .d-key .lcd{font-weight:300}
-.sw i{border-color:var(--ink)}
-.sw[aria-pressed=true] i{background:var(--ink)}
-.sw[aria-pressed=true] i::after{background:var(--card);border-color:var(--card)}
+.sw i{width:calc(var(--u)*17);height:calc(var(--u)*9);border:1px solid var(--ink);border-radius:3px;background:none}
+.sw i::after{left:2px;top:2px;bottom:2px;margin:0;height:auto;width:calc(50% - 3px);border:0;border-radius:2px;background:var(--dimdot,#BDBAB4);transition:left .15s,background .15s}
+.sw[aria-pressed=true] i{background:var(--tang)}
+.sw[aria-pressed=true] i::after{left:calc(50% + 1px);background:var(--ink);border:0}
 </style>
 <div class="case" id="case"><main class="rack" id="rack"></main></div>
 
@@ -482,11 +483,11 @@ function drawKnob(x,q,col){
  x.fillStyle=INK;x.beginPath();x.arc(c,c,3.5,0,6.2832);x.fill();
 }
 function drawFader(x,q,col){
- const Wd=328,Hd=88,n=25,x0=10,x1=Wd-10,cy=Hd/2,v=q.v,e=Math.min(1,q.e);
+ const Wd=328,Hd=88,n=28,x0=10,x1=Wd-10,cy=Hd/2,v=q.v,e=Math.min(1,q.e);
  x.clearRect(0,0,Wd,Hd);
  for(let i=0;i<n;i++){const f=i/(n-1),xx=x0+f*(x1-x0);
   const on=f<=v+.001,mod=e>v+.01?(f>v+.001&&f<=e+.001):(e<v-.01&&on&&f>=e-.001);
-  x.fillStyle=mod?col:on?INK:DIMDOT;x.beginPath();x.arc(xx,cy,on||mod?7:3,0,6.2832);x.fill()}
+  x.fillStyle=mod?col:on?INK:DIMDOT;x.fillRect(Math.round(xx-2.2),cy-15,4.4,30)}
 }
 
 /* dot-matrix: font + sky sampling */
