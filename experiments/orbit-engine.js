@@ -116,9 +116,14 @@ function arcPath(a0,a1,r=R){ // r: orbit radius
 function updateArc(i){
   const l=state.layers[i];let el=arcsG.querySelector(`[data-arc="${i}"]`);
   if(!l.hasMarker||!l.buffer){if(el)el.remove();return;}
-  if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('data-arc',i);el.setAttribute('class','arc');arcsG.appendChild(el);}
+  if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('data-arc',i);el.setAttribute('class','arc');arcsG.appendChild(el);}
   const a0=offsetToAngle(l.startOffset),span=Math.min(1,durOf(l)/loopLen)*Math.PI*2;
-  el.setAttribute('d',arcPath(a0,a0+span,RAD[i]));el.setAttribute('stroke',colorOf(i));
+  // solid arc drawn as short segments so the colour can run from start to end
+  const N=Math.max(8,Math.ceil(span/(Math.PI*2)*120)),C0=[0xC9,0xB6,0xF2],C1=[0x5B,0x2C,0xC9],key=a0.toFixed(4)+'|'+span.toFixed(4);
+  if(el.dataset.k===key)return;el.dataset.k=key;el.textContent='';
+  for(let k=0;k<N;k++){const t=k/(N-1),u=k/N,v=Math.min(1,(k+1)/N+.004);
+    const c='rgb('+C0.map((x,j)=>Math.round(x+(C1[j]-x)*t)).join(',')+')';
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',arcPath(a0+span*u,a0+span*v,RAD[i]));p.setAttribute('stroke',c);el.appendChild(p);}
 }
 function updateAllArcs(){for(let i=0;i<PAD_COUNT;i++)updateArc(i);}
 function ripple(i){

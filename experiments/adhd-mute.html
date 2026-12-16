@@ -6,31 +6,31 @@
 <title>müte</title>
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#1B2640;--paper:#EEF1F0;--tang:#EE8A4B}
+:root{color-scheme:light;--ink:#141719;--paper:#C9D2D8;--card:#DCE2E6;--edge:#B3BDC4;--dim:#6E7A83;--off:#B6C0C7;--acc:#C8E34F}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--paper)}
 body{margin:0;color:var(--ink);font:400 11px/1.5 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;min-height:100dvh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation;background:transparent;border:0;padding:0}
 :focus-visible{outline:1px dashed var(--ink);outline-offset:4px}
 canvas{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:baseline;padding:20px 24px}
 .top h1{margin:0;font:300 52px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:8px 24px 64px}
-.grillwrap{position:relative;width:min(78vw,420px);aspect-ratio:1}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:8px 24px 64px}
+.grillwrap{position:relative;width:min(80vw,420px);aspect-ratio:1;margin-bottom:16px}
 #grill{position:absolute;inset:0;width:100%;height:100%}
 .grillwrap .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-.dials{display:grid;grid-template-columns:repeat(3,96px);gap:36px;justify-content:center}
-.dial{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:ns-resize;touch-action:none}
-.dial canvas{width:72px;height:72px}
-.dial .hz{font-weight:500}
-.dial.drag .hz{background:var(--ink);color:var(--paper);padding:0 4px}
-.play{position:relative;isolation:isolate;width:72px;height:72px;border-radius:50%;display:grid;place-items:center}
-.play::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
-.play.on::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--tang);transform:translate(5px,-5px);z-index:-1}
-.play svg{width:38%;height:38%;fill:var(--ink)}
-footer{display:flex;justify-content:space-between;padding:14px 24px;border-top:1px solid var(--ink);font-size:10px;letter-spacing:.2em}
-footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:underline}
-@media (max-width:420px){.dials{grid-template-columns:repeat(3,80px);gap:18px}.dial canvas{width:64px;height:64px}}
+.dials{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:min(86vw,452px)}
+.dial{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 14px;background:var(--card);border:1px solid var(--edge);border-radius:5px;cursor:ns-resize;touch-action:none}
+.dial canvas.k{width:84px;height:84px}
+.dial canvas.dm{width:46px;height:22px}
+.dial .hz{color:var(--dim);font-size:10px;letter-spacing:.2em}
+.dial.drag .hz{background:var(--ink);color:var(--card);padding:0 4px}
+.play{position:relative;isolation:isolate;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.play::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--ink);pointer-events:none}
+.play.on{background:var(--acc)}
+.play svg{width:34%;height:34%;fill:var(--ink)}
+@media (max-width:420px){.dials{gap:10px}.dial canvas.k{width:72px;height:72px}.dial{padding:12px 4px 10px}}
 </style>
 </head>
 <body>
@@ -46,7 +46,17 @@ footer a{color:var(--ink);text-decoration:none}footer a:hover{text-decoration:un
 <script>
 const FREQS = [426, 213, 852];
 const FADE_IN = 2.5, FADE_OUT = 1.8;
-const INK='#1B2640',PAPER='#EEF1F0',COLS=['#9DB0D8','#BFE0CF','#F4C6C6'];
+const INK='#141719',CARD='#DCE2E6',DIM='#6E7A83',OFF='#B6C0C7',ACC='#C8E34F',ACCD='#5E7A12';
+const DMF={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],
+':':['0','0','1','0','1','0','0'],'-':['000','000','000','111','000','000','000'],'#':['01010','01010','11111','01010','11111','01010','01010'],'b':['10000','10000','10110','11001','10001','10001','11110'],
+'A':['01110','10001','10001','11111','10001','10001','10001'],'B':['11110','10001','10001','11110','10001','10001','11110'],'C':['01110','10001','10000','10000','10000','10001','01110'],'D':['11100','10010','10001','10001','10001','10010','11100'],'E':['11111','10000','10000','11110','10000','10000','11111'],'F':['11111','10000','10000','11110','10000','10000','10000'],'G':['01110','10001','10000','10111','10001','10001','01111'],' ':['000','000','000','000','000','000','000']};
+const dmG=ch=>DMF[ch]||DMF[ch.toUpperCase()]||DMF[' '];
+function dmWidth(str,p){let w=0;for(const ch of str)w+=(dmG(ch)[0].length+1)*p;return w-p}
+function dmDraw(x,str,x0,y0,p,r,on,off){let cx0=x0;
+ x.fillStyle=on;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='1'){const px=cx0+i*p+r,py=y0+j*p+r;x.moveTo(px+r,py);x.arc(px,py,r,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill();
+ if(off){cx0=x0;x.fillStyle=off;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='0'){const px=cx0+i*p+r,py=y0+j*p+r,rr=r*.42;x.moveTo(px+rr,py);x.arc(px,py,rr,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill()}
+}
+
 let ctx = null, master = null, toneGains = [], oscs = [], playing = false, stopping = false;
 const levels=[.5,0,0];
 const $=s=>document.querySelector(s),cl=v=>Math.max(0,Math.min(1,v));
@@ -97,21 +107,21 @@ $('#playBtn').addEventListener('click', () => playing ? stop() : start());
 
 // ── dials (Lull style): hairline knob, colour arc shows level
 const dials=[];
-function drawDial(x,S,v,col){
-  const c=S/2,A=e=>(-225+e*270)*Math.PI/180;x.clearRect(0,0,S,S);x.lineCap='butt';
-  if(v>.004){x.strokeStyle=col;x.lineWidth=S*.1;x.beginPath();x.arc(c+3,c-3,S*.36,A(0),A(v));x.stroke()}
-  x.strokeStyle=INK;x.lineWidth=1;for(let i=0;i<=10;i++){const a=A(i/10),r0=i%5?S*.43:S*.41;x.beginPath();x.moveTo(c+Math.cos(a)*r0,c+Math.sin(a)*r0);x.lineTo(c+Math.cos(a)*S*.47,c+Math.sin(a)*S*.47);x.stroke()}
-  x.lineWidth=.8;x.setLineDash([8,3,2,3]);x.globalAlpha=.6;x.beginPath();x.moveTo(c-S*.38,c);x.lineTo(c+S*.38,c);x.moveTo(c,c-S*.38);x.lineTo(c,c+S*.38);x.stroke();x.globalAlpha=1;
-  x.setLineDash([1.5,3]);x.beginPath();x.arc(c,c,S*.22,0,6.2832);x.stroke();x.setLineDash([]);
-  x.lineWidth=1;x.beginPath();x.arc(c,c,S*.3,0,6.2832);x.stroke();
-  const a=A(v);x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(c,c);x.lineTo(c+Math.cos(a)*S*.28,c+Math.sin(a)*S*.28);x.stroke();
-  x.fillStyle=INK;x.beginPath();x.arc(c,c,2,0,6.2832);x.fill();
+function drawDial(x,S,v){
+  const c=S/2,k=S/104,A=e=>(-225+e*270)*Math.PI/180,N=30;x.clearRect(0,0,S,S);x.lineCap='butt';
+  for(let i=0;i<=N;i++){const f=i/N,a=A(f),maj=i%5===0,on=v>.004&&f<=v+.001,r0=(maj?39:41.5)*k,r1=(maj?50:47.5)*k;
+    x.strokeStyle=on?INK:DIM;x.globalAlpha=on?1:.45;x.lineWidth=(maj?2.4:1.6)*k;
+    x.beginPath();x.moveTo(c+Math.cos(a)*r0,c+Math.sin(a)*r0);x.lineTo(c+Math.cos(a)*r1,c+Math.sin(a)*r1);x.stroke()}
+  x.globalAlpha=1;x.strokeStyle=INK;x.lineWidth=2*k;x.beginPath();x.arc(c,c,32*k,0,6.2832);if(v>.004){x.fillStyle=ACC;x.fill()}x.stroke();
+  x.setLineDash([2*k,5*k]);x.lineWidth=1.4*k;x.globalAlpha=.6;x.beginPath();x.arc(c,c,19*k,0,6.2832);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  const a=A(v);x.lineWidth=3.5*k;x.lineCap='round';x.beginPath();x.moveTo(c+Math.cos(a)*9*k,c+Math.sin(a)*9*k);x.lineTo(c+Math.cos(a)*28*k,c+Math.sin(a)*28*k);x.stroke();
+  x.fillStyle=INK;x.beginPath();x.arc(c,c,3.5*k,0,6.2832);x.fill();
 }
 FREQS.forEach((f,i)=>{
   const el=document.createElement('div');el.className='dial';el.tabIndex=0;el.setAttribute('role','slider');el.setAttribute('aria-label','Tone '+(i+1)+', '+f+' hertz');
-  el.innerHTML=`<canvas></canvas><span class="hz">${f} HZ</span><span class="val"></span>`;$('#dials').appendChild(el);
-  const c=el.querySelector('canvas'),val=el.querySelector('.val');
-  const draw=()=>{const [x,S]=fit(c);drawDial(x,S,levels[i],COLS[i]);const s=String(Math.round(levels[i]*100)).padStart(2,'0');val.textContent=s;el.setAttribute('aria-valuenow',Math.round(levels[i]*100));el.setAttribute('aria-valuetext',s)};
+  el.innerHTML=`<canvas class="k"></canvas><canvas class="dm" aria-hidden="true"></canvas><span class="val sr"></span><span class="hz">${f} HZ</span>`;$('#dials').appendChild(el);
+  const c=el.querySelector('canvas.k'),dc=el.querySelector('canvas.dm'),val=el.querySelector('.val');
+  const draw=()=>{const [x,S]=fit(c);drawDial(x,S,levels[i]);const s=String(Math.min(99,Math.round(levels[i]*100))).padStart(2,'0');const [y,DW,DH]=fit(dc),p=3;y.clearRect(0,0,DW,DH);dmDraw(y,s,(DW-dmWidth(s,p))/2,(DH-7*p)/2,p,p*.4,levels[i]>.004?INK:DIM,OFF);val.textContent=s;el.setAttribute('aria-valuenow',Math.round(levels[i]*100));el.setAttribute('aria-valuetext',s)};
   const set=v=>{levels[i]=cl(v);if(toneGains[i])toneGains[i].gain.setTargetAtTime(levels[i],ctx.currentTime,.05);draw()};
   let y0=0,v0=0;
   el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('drag');y0=e.clientY;v0=levels[i]});
@@ -125,7 +135,7 @@ FREQS.forEach((f,i)=>{
 new ResizeObserver(()=>dials.forEach(d=>d())).observe(document.body);
 
 // ── speaker grill: holes swell in slow waves travelling outward
-const RINGS=9;let holes=null,holesFor=0;
+const RINGS=18;let holes=null,holesFor=0;
 function buildHoles(R){holes=[{d:0,a:0}];const s=R/(RINGS+.5);
   for(let k=1;k<=RINGS;k++){const n=Math.max(6,Math.round(2*Math.PI*k*.95)),off=(k%2)*.5;for(let j=0;j<n;j++){const a=(j+off)/n*6.2832;holes.push({d:k*s,a,k})}}holesFor=R}
 let fade=0,t=0,last=performance.now();
@@ -134,15 +144,15 @@ function frame(now){
   fade+=((playing?1:0)-fade)*Math.min(1,dt/(playing?1.2:.9));t+=dt;
   const [x,W,H]=fit($('#grill')),R=Math.min(W,H)/2-4,c=W/2;
   if(holesFor!==R)buildHoles(R);
-  x.clearRect(0,0,W,H);x.fillStyle=INK;
+  x.clearRect(0,0,W,H);
   const s=R/(RINGS+.5),base=s*.27,sum=levels[0]+levels[1]+levels[2]||1,clear=$('#playBtn').clientWidth/2+s*.55;
   // each tone drives its own slow wave; pitch sets its wavelength
   const waves=[[levels[0],.9,.55],[levels[1],.5,.32],[levels[2],1.6,.9]];
   for(const h of holes){
     if(h.d<clear)continue;
-    let w=0;for(const [l,k,sp] of waves)if(l>0)w+=l*(.5+.5*Math.sin(h.d/s*k*1.2-t*sp*2.4));
-    const r=base*(.72+fade*.55*(w/sum));
-    x.beginPath();x.arc(c+Math.cos(h.a)*h.d,c+Math.sin(h.a)*h.d,r,0,6.2832);x.fill();
+    let w=0;for(const [l,k,sp] of waves)if(l>0)w+=l*(.5+.5*Math.sin(h.d/(s*2)*k*1.2-t*sp*2.4));
+    const q=w/sum,r=base*(.72+fade*.55*q);
+    x.fillStyle=fade>.3&&q>.7?INK:'#A3AEB6';x.beginPath();x.arc(c+Math.cos(h.a)*h.d,c+Math.sin(h.a)*h.d,r,0,6.2832);x.fill();
   }
   requestAnimationFrame(frame);
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#EEF1F0">
+<meta name="theme-color" content="#AEC0B3">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400&display=swap" rel="stylesheet">
 <title>Pocket</title>
 <meta name="claude:search" content="Pocket is a touch-first virtual drummer, like a GarageBand Drummer you can jam with. Pick a genre and a vibe preset or drag an XY pad, sequence song sections, and play live with fill, hold, drop and energy controls. Light hairline interface in navy and pastel with big tiles, sampled acoustic and lofi kits.">
@@ -162,92 +162,107 @@ footer{display:flex;align-items:stretch;gap:16px;padding:10px 20px;border-top:1p
 .li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-weight:500}
 .li .nm small{color:var(--dim);margin-left:8px}
 #toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:#14110e;padding:14px 22px;border-radius:14px;z-index:20;pointer-events:none;transition:opacity .2s}
-/* ===== Night Swim theme (overrides) ===== */
-:root{--bg:#EEF1F0;--panel:transparent;--panel2:transparent;--line:#1B2640;--ink:#1B2640;--dim:#1B26408c;--acc:#9DB0D8;--acc2:#F7B58C;--tang:#EE8A4B;--peri:#9DB0D8;--mint:#BFE0CF;--pink:#F4C6C6;--numf:"Inter Tight",system-ui,sans-serif}
-html,body{background:#E4E9E8;color:var(--ink);font:400 15px/1.25 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em}
+/* ===== Sage (dot matrix + tone) ===== */
+:root{--sun:#AEC0B3;--bg:#AEC0B3;--card:#C3D2C7;--edge:#93A898;--line:#93A898;--ink:#121212;--dim:#4E5F53;--off:#97AB9C;--acc:#121212;--hot:#E8542C;--panel:var(--card);--panel2:var(--card);--numf:"Inter Tight",system-ui,sans-serif}
+html,body{background:#A4B7A9;color:var(--ink);font:400 15px/1.25 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em}
 #stage{background:var(--bg)}
-button{background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink);letter-spacing:.1em;text-transform:uppercase;font-size:14px}
-button:active{transform:none;background:linear-gradient(var(--mint),var(--mint)) 5px -5px/100% 100% no-repeat}
-button.on,.seg button.on{background:linear-gradient(var(--acc),var(--acc)) 5px -5px/100% 100% no-repeat;color:var(--ink);border-color:var(--ink)}
-button:disabled{opacity:.3}
-select,input[type=text]{background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink);font:400 14px "IBM Plex Mono",monospace}
-input[type=range]{accent-color:var(--ink)}
+button{background:var(--card);border:1px solid var(--edge);border-radius:5px;color:var(--ink);letter-spacing:.1em;text-transform:uppercase;font-size:14px;font-weight:400}
+button:active{transform:none;background:var(--edge)}
+button.on,.seg button.on{background:var(--ink);color:var(--sun);border-color:var(--ink)}
+button:disabled{opacity:.35}
+select,input[type=text]{background:var(--card);border:1px solid var(--edge);border-radius:5px;color:var(--ink);font:400 14px "IBM Plex Mono",monospace}
 /* header */
-header{border-bottom:1px solid var(--ink);gap:14px}
-.title{font:300 44px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase;margin-right:6px}
-#play{position:relative;isolation:isolate;width:60px;height:60px;border-radius:50%;background:transparent;border:0;padding:0;display:grid;place-items:center}
-#play::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--ink);pointer-events:none}
-#play svg{width:42%;height:42%;fill:var(--ink)}
-#play.on{background:transparent;color:var(--ink)}
-#play.on::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--tang);transform:translate(4px,-4px);z-index:-1}
+header{border-bottom:1px solid var(--edge);gap:14px}
+.title{font:300 46px/.85 "Antonio","Arial Narrow",sans-serif;letter-spacing:.01em;text-transform:lowercase;margin-right:6px}
+#play{position:relative;width:60px;height:60px;border-radius:50%;background:transparent;border:1px solid var(--ink);padding:0;display:grid;place-items:center}
+#play::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dotted var(--dim);pointer-events:none}
+#play svg{width:40%;height:40%;fill:var(--ink)}
+#play.on{background:var(--ink);border-color:var(--ink)}
+#play.on svg{fill:var(--sun)}
 #genreBtn{font-size:15px;width:250px}
 #genreBtn small{color:var(--ink)}
-.grp button{font-size:22px;text-transform:none;border:0}
-#tap{border:1px solid var(--ink)!important;text-transform:uppercase;font-size:14px!important}
-.prow.pulse .seg button{font-size:13px;letter-spacing:.05em}
+.grp button{font-size:22px;text-transform:none;border:0;background:transparent}
+#tap{border:1px solid var(--edge)!important;background:var(--card)!important;text-transform:uppercase;font-size:14px!important}
 .val{font:300 34px/1 var(--numf);letter-spacing:-.03em}
-header .seg{border:1px solid var(--ink);border-radius:0}
-header .seg button+button{border-left:1px solid var(--ink)}
+#bpmVal.dmh{position:relative}
+#bpmVal canvas{display:block;margin:0 auto}
+#bpmVal.dmh span.t{position:absolute;opacity:0;pointer-events:none}
+header .seg{border:1px solid var(--edge);border-radius:5px;background:var(--card)}
+header .seg button{background:transparent}
+header .seg button.on{background:var(--ink)}
+header .seg button+button{border-left:1px solid var(--edge)}
 #menuBtn{text-transform:none}
+.prow.pulse .seg button{font-size:13px;letter-spacing:.05em}
 /* arrangement */
-#arr{border-bottom:1px solid var(--ink)}
-.blk{border:1px solid var(--ink);border-radius:0;background:linear-gradient(var(--c),var(--c)) 6px -6px/100% 100% no-repeat;color:var(--ink);text-transform:none;letter-spacing:.08em}
+#arr{border-bottom:1px solid var(--edge)}
+.blk{border:1px solid var(--edge);border-radius:5px;background:var(--card);color:var(--ink);text-transform:none;letter-spacing:.08em}
 .blk b{font:500 15px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
-.blk i{color:var(--ink);font-size:13px;opacity:.8}
-.blk.sel{border-width:2px;border-color:var(--ink)}
-.blk.live{background:var(--ink);color:var(--bg)}
-.blk.live i{color:var(--bg)}
-.blk.queued{border-style:dashed;border-width:2px;border-color:var(--ink)}
-.blk u{height:4px;background:var(--ink)}
-.blk.live u{background:var(--tang)}
-#addSec{border-style:dashed;font-weight:300}
+.blk i{color:var(--ink);font-size:13px;opacity:.7}
+.blk.sel{border:2px solid var(--ink)}
+.blk.live{background:var(--ink);color:var(--sun)}
+.blk.live i{color:var(--sun);opacity:.8}
+.blk.queued{border:2px dashed var(--ink)}
+.blk u{height:4px;background:var(--ink);border-radius:2px}
+.blk.live u{background:var(--hot)}
+#addSec{border-style:dashed;border-color:var(--ink);background:transparent;font-weight:300}
 /* presets */
-.preset{border-radius:0;font-size:15px;letter-spacing:.14em}
-.preset.on{background:linear-gradient(var(--acc),var(--acc)) 6px -6px/100% 100% no-repeat}
-.mini{border:1px solid var(--ink);border-radius:0}
+.preset{border-radius:5px;font-size:15px;letter-spacing:.14em}
+.preset.on{background:var(--ink);color:var(--sun);border-color:var(--ink)}
+.mini{border:1px solid var(--edge);border-radius:3px;background:radial-gradient(circle,var(--off) 1.2px,transparent 1.6px) 0 0/6px 6px}
 .mini span{background:var(--ink)}
-.preset.on .mini{border-color:var(--ink)}.preset.on .mini span{background:var(--ink)}
-.preset.custom{border-style:dashed}
-.preset.custom .mini{background-image:linear-gradient(#1B264040 1px,transparent 1px),linear-gradient(90deg,#1B264040 1px,transparent 1px)}
-/* xy pad */
-#xy{border-radius:0;background-color:transparent;border:1px solid var(--ink);background-image:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#1B264033 calc(25% - 1px) 25%),repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px),#1B264033 calc(25% - 1px) 25%);background-size:auto;background-position:0 0}
-#dot{width:30px;height:30px;margin:-15px 0 0 -15px;background:transparent;border:1.5px solid var(--ink);box-shadow:none}
-#dot::before{content:"";position:absolute;left:-6px;top:-14px;width:40px;height:40px;border-radius:50%;background:var(--acc);z-index:-1}
-#dot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--ink)}
-#xy{isolation:isolate}
-.mark{border:1px solid var(--ink);opacity:.45}
+.preset.on .mini{border-color:#ffffff33;background:radial-gradient(circle,#ffffff22 1.2px,transparent 1.6px) 0 0/6px 6px}
+.preset.on .mini span{background:var(--hot)}
+.preset.custom{border-style:dashed;border-color:var(--ink)}
+.preset.custom .mini{background-image:radial-gradient(circle,var(--off) 1.2px,transparent 1.6px);background-size:6px 6px}
+/* xy pad: dot field */
+#xy{border-radius:5px;background-color:var(--card);border:1px solid var(--edge);background-image:radial-gradient(circle,#A9BBAD .8px,transparent 1.2px);background-size:24px 24px;background-position:12px 12px}
+#dot{width:34px;height:34px;margin:-17px 0 0 -17px;background:transparent;border:1.5px solid var(--ink);box-shadow:none}
+#dot::before{content:none}
+#dot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--hot)}
+.mark{border:1px solid var(--ink);opacity:.4}
 .ax{color:var(--ink);font-size:12px;letter-spacing:.18em}
-#flipBack{background:var(--bg)}
+#flipBack{background:var(--card)}
 /* panel + perform */
 .row>label,.sm,.lv>span,.mini-row .sl span,#sheetBody h4{color:var(--ink);font-size:12px;letter-spacing:.18em}
-.pips{gap:7px}
-.pips i{width:3px;height:30px;border-radius:0;background:var(--ink);border:0;opacity:.25}
-.pips i.mid{height:46px;opacity:.5}
-.pips i.on{background:var(--ink);opacity:1}
+.pips{gap:10px}
+.pips i{width:12px;height:12px;border-radius:50%;background:var(--off);border:0}
+.pips i.mid{width:16px;height:16px}
+.pips i.on{background:var(--ink)}
 .enb{text-transform:none}
-.dotb{position:relative;isolation:isolate;border-radius:50%;background:transparent;border:1px solid #1B264059}
+.dotb{border-radius:50%;background:var(--card);border:1px solid var(--edge)}
 .dotb i{background:var(--ink)}
-.dotb.on{background:transparent;border-color:var(--ink)}
-.dotb.on::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--acc);transform:translate(4px,-4px);z-index:-1}
-.dotb.on i{background:var(--ink)}
+.dotb.on{background:var(--ink);border-color:var(--ink)}
+.dotb.on i{background:var(--sun)}
 .fillb{font:300 40px/1 "Antonio","Arial Narrow",sans-serif!important;letter-spacing:.04em}
-.fillb.go{background:linear-gradient(var(--tang),var(--tang)) 6px -6px/100% 100% no-repeat;color:var(--ink)}
+.fillb.go{background:var(--hot);border-color:var(--hot);color:var(--ink)}
 .holdb{font-size:18px!important}
-.drop.on{background:linear-gradient(var(--pink),var(--pink)) 6px -6px/100% 100% no-repeat;border-color:var(--ink);color:var(--ink)}
-.danger{color:#B4472E}
+.drop.on{background:var(--ink);border-color:var(--ink);color:var(--sun)}
+.danger{color:#B23A1C}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:28px}
+input[type=range]::-webkit-slider-runnable-track{height:10px;background:linear-gradient(90deg,transparent 0 var(--p,50%),color-mix(in srgb,var(--bg) 72%,transparent) var(--p,50%)),radial-gradient(circle,var(--ink) 3px,transparent 3.6px) 0 50%/10px 10px repeat-x}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-6px;border-radius:50%;background:var(--card);border:1px solid var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--off)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--ink)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:1px solid var(--ink)}
 /* footer lanes */
-footer{border-top:1px solid var(--ink)}
+footer{border-top:1px solid var(--edge)}
 #posSec{font:300 26px/1 var(--numf);letter-spacing:-.02em}
 #posBar{color:var(--ink);font-size:13px;letter-spacing:.12em}
 /* sheets + toast */
-#sheet{background:#EEF1F0d9}
-.sheetBox{background:var(--bg);border:1px solid var(--ink);border-radius:0}
-.sheetHead{border-bottom:1px solid var(--ink);font:500 15px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
-.tile,.ktile{border-radius:0;font-size:14px}
-.kdel{border-radius:50%;background:var(--bg)}
+#sheet{background:#AEC0B3d9}
+.sheetBox{background:var(--bg);border:1px solid var(--edge);border-radius:8px}
+.sheetHead{border-bottom:1px solid var(--edge);font:500 15px "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+.tile,.ktile{border-radius:5px;font-size:14px}
+.kdel{border-radius:50%}
 .note{color:var(--ink);opacity:.75;font-size:13px}
 .slot .smp.syn,.li .nm small{color:var(--ink);opacity:.6}
-#toast{background:var(--ink);color:var(--bg);border-radius:0;font-size:13px;letter-spacing:.12em}
+#toast{background:var(--ink);color:var(--sun);border-radius:5px;font-size:13px;letter-spacing:.12em}
+
+.prow.big>button,.prow:not(.pulse)>button,.fillb{font:400 18px/1.2 "IBM Plex Mono",ui-monospace,monospace!important;letter-spacing:.1em!important;text-transform:uppercase}
+/* perform grid: Fill/Hold line up with the rows below */
+.prow.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.prow.big .fillb{grid-column:span 2}
+.prow.pulse .seg{gap:14px}
 </style>
 </head>
 <body>
@@ -892,13 +907,11 @@ function sizeCanvas(){const d=(window.devicePixelRatio||1)*SCALE;cv.width=Math.r
 function drawLanes(b,step){
  lastDraw={b:b,step:step};
  const W=cv.clientWidth,Hh=cv.clientHeight,n=LANES.length,lh=Hh/n;cx.clearRect(0,0,W,Hh);
- cx.fillStyle='rgba(27,38,64,.05)';for(let i=0;i<n;i+=2) cx.fillRect(0,i*lh,W,lh);
- if(!b) return;
- const cw=W/b.steps;
- cx.fillStyle='rgba(27,38,64,.045)';b.pulses.forEach((p,i)=>{if(i%2) cx.fillRect(p.st*cw,0,p.L*cw,Hh)});
- if(step>=0){cx.fillStyle='rgba(238,138,75,.22)';cx.fillRect(step*cw,0,cw,Hh)}
- b.hits.forEach(x=>{const li=LANE_OF[x.slot];cx.globalAlpha=.45+.55*x.v;cx.fillStyle=Math.floor(x.s)===step?'#1B2640':LANE_COL[li];cx.fillRect(x.s*cw+1.5,li*lh+2,Math.max(2,cw-3),lh-4)});
- cx.globalAlpha=1;
+ if(!b){cx.fillStyle='#97AB9C';for(let li=0;li<n;li++)for(let s=0;s<32;s++){cx.beginPath();cx.arc((s+.5)*W/32,(li+.5)*lh,1.1,0,6.2832);cx.fill()}return}
+ const cw=W/b.steps,rm=Math.max(1.5,Math.min(lh,cw)*.42);
+ if(step>=0){cx.fillStyle='rgba(232,84,44,.16)';cx.fillRect(step*cw,0,cw,Hh)}
+ cx.fillStyle='#97AB9C';cx.beginPath();for(let li=0;li<n;li++)for(let s=0;s<b.steps;s++){const x=(s+.5)*cw,y=(li+.5)*lh;cx.moveTo(x+1.1,y);cx.arc(x,y,1.1,0,6.2832)}cx.fill();
+ b.hits.forEach(x=>{const li=LANE_OF[x.slot],cur=Math.floor(x.s)===step;cx.fillStyle=cur?'#E8542C':'#121212';cx.beginPath();cx.arc((x.s+.5)*cw,(li+.5)*lh,rm*(.45+.55*x.v),0,6.2832);cx.fill()});
 }
 let liveIdx=-1;
 function renderLive(b){
@@ -1172,6 +1185,21 @@ loadLib();
 BUILTIN_SAMPLES.forEach(x=>LIB.push({name:x.name,path:x.pack+'/'+x.name,pack:x.pack,cat:x.cat,b64:x.b64}));
 if(!loadState()){newSong('jam','indie');ui={sel:0,tapJump:true,master:.75,flip:false}}
 $('#card').classList.toggle('flip',!!ui.flip);$('#rcard').classList.toggle('flip',!!ui.rflip);renderAll();onResize();setTimeout(onResize,50);requestAnimationFrame(frame);
+</script>
+<script>
+/* dot-matrix BPM + slider fills */
+(function(){
+const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100']};
+function draw(c,t,h){const dpr=Math.min(2,devicePixelRatio||1),p=h/7,gw=t.length*6*p-p,w=Math.ceil(gw);c.style.width=w+'px';c.style.height=h+'px';c.width=w*dpr;c.height=Math.ceil(h*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ let x0=0;for(const ch of t){const g=F[ch];if(!g){x0+=6*p;continue}g.forEach((row,j)=>{for(let i=0;i<5;i++){const on=row[i]==='1';x.fillStyle=on?'#121212':'#97AB9C';x.beginPath();x.arc(x0+i*p+p/2,j*p+p/2,on?p*.42:p*.2,0,6.2832);x.fill()}});x0+=6*p}}
+const el=document.getElementById('bpmVal');if(el){el.classList.add('dmh');const c=document.createElement('canvas');let last='';
+ const tick=()=>{const t=el.textContent.trim();if(t!==last||!c.isConnected){last=t;el.setAttribute('aria-label',t+' BPM');
+   [...el.childNodes].forEach(n=>{if(n!==c)n.remove()});const sp=document.createElement('span');sp.className='t';sp.textContent=t;el.prepend(sp);el.appendChild(c);draw(c,t,34)}requestAnimationFrame(tick)};
+ tick()}
+const upd=r=>{const mn=+r.min||0,mx=r.max===''?100:+r.max,p=mx>mn?(+r.value-mn)/(mx-mn)*100:0;r.style.setProperty('--p',p.toFixed(1)+'%')};
+document.addEventListener('input',e=>{if(e.target.type==='range')upd(e.target)},true);
+setInterval(()=>document.querySelectorAll('input[type=range]').forEach(upd),400);
+})();
 </script>
 </body>
 </html>
