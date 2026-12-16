@@ -311,7 +311,7 @@ const MODE_NAMES=Object.keys(MODES);
 
 // ---- canvas fit helper
 const DPR=()=>Math.min(2,devicePixelRatio||1);
-function fit(c){const d=DPR(),W=c.clientWidth||c.width,H=c.clientHeight||c.height;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,W,H]}
+function fit(c){const d=DPR();if(!c.clientWidth||!c.clientHeight){const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,c.width/d,c.height/d]}const W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,W,H]}
 // ---- generic stripe meter (drag left/right, arrow keys)
 const meters=[],pads=[];
 function meter(host,{label,get,set,fmt,col,field}){
@@ -526,6 +526,7 @@ function tapVoice(i){const ac=getCtx(),s=oscState[i];if(!sink){sink=ac.createGai
 const visCanvas=$('#vis');let last=performance.now(),scopeGain=100;const vbuf=[new Float32Array(2048),new Float32Array(2048),new Float32Array(2048)];
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(!visCanvas.clientWidth){for(let i=0;i<3;i++)drawOscViz(i,dt);requestAnimationFrame(frame);return}
  const [x,W,H]=fit(visCanvas);x.clearRect(0,0,W,H);x.fillStyle=PAPER;x.fillRect(0,0,W,H);x.fillStyle=DIMD;for(let gy=10;gy<H;gy+=12)for(let gx=10;gx<W;gx+=12){x.beginPath();x.arc(gx,gy,.8,0,6.2832);x.fill()}x.strokeStyle=INK;x.fillStyle=INK;
  x.lineWidth=1.5;for(const [px,py,dx,dy] of [[16,16,1,1],[W-16,16,-1,1],[16,H-16,1,-1],[W-16,H-16,-1,-1]]){x.beginPath();x.moveTo(px,py+dy*18);x.lineTo(px,py);x.lineTo(px+dx*18,py);x.stroke()}
  x.lineWidth=1;x.globalAlpha=.7;const n=Math.max(20,Math.round((W-96)/20));for(let k=0;k<=n;k++){const px=48+k*(W-96)/n,h=k%10===0?10:5;x.beginPath();x.moveTo(px,H-22);x.lineTo(px,H-22-h);x.stroke()}
