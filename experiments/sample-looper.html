@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>orbit</title>
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#E8E7E3">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -159,6 +159,91 @@ body.dragover::after{background:color-mix(in srgb,var(--paper) 88%,transparent);
 .knob-ind{top:6px;width:2.2px;height:20px;margin-left:-1.1px;transform-origin:50% 25px;border-radius:1px}
 .knob-label{font-size:10px;letter-spacing:.2em;opacity:.8}
 .knob-val{font-size:16px}
+
+/* ===== Paper Panel ===== */
+:root{--ink:#161616;--paper:#E8E7E3;--card:#EFEEEA;--edge:transparent;--line:rgba(60,52,40,.2);--dim:#8F8C86;--off:#D2D0CA;--well:#E0DED9;--tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .26 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ --bg:#E8E7E3;--border:transparent;--text:#161616;--glow:#161616;color-scheme:light;
+ --hole:1px 1.5px 2.5px rgba(60,52,40,.28) inset,0 0 0 .5px rgba(60,52,40,.12) inset,1px 1px 0 rgba(255,255,255,.9);
+ --face:var(--tooth),radial-gradient(circle at 35% 30%,#F8F7F4,#EEECE8 70%,#E6E4DF);
+ --cap:1px 1px 0 rgba(255,255,255,.9) inset,-1px -1px 0 rgba(60,52,40,.06) inset,1px 1.5px 1.6px rgba(40,32,20,.26),.4px .6px .5px rgba(40,32,20,.24);
+ --down:1.5px 2px 3px rgba(60,52,40,.38) inset,.5px .5px 0 rgba(60,52,40,.12) inset,-1px -1px 0 rgba(255,255,255,.55) inset}
+:root{--lamp:radial-gradient(ellipse 50% 70% at 27% 16%,var(--acc-hi),transparent 75%),radial-gradient(ellipse 50% 70% at 73% 16%,var(--acc-hi),transparent 75%),linear-gradient(180deg,var(--acc) 30%,var(--acc-edge) 80%,var(--acc-deep) 100%);
+ --bevel:2px 2px 0 var(--acc-shade) inset,1px 1px 3px var(--acc-shade) inset,-1.5px -1.5px 0 rgba(255,255,255,.5) inset}
+html,body{background:var(--paper);color:var(--ink)}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .26 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#F1F0EC,#E3E2DD);background-size:240px 240px,100% 100%;background-attachment:scroll,fixed}
+header{border-bottom:1px solid rgba(60,52,40,.12)!important;box-shadow:0 1px 0 rgba(255,255,255,.9)}
+header{position:relative}
+/* the dial */
+.orbit-path{stroke:rgba(60,52,40,.22)!important;stroke-dasharray:none!important;stroke-width:1!important;opacity:1!important}
+.ring{display:none}
+.stage{position:relative}
+#bars{position:absolute;left:-20%;top:-20%;width:140%;height:140%;pointer-events:none;z-index:0}
+.stage svg{position:relative;z-index:1}
+.power{z-index:2}
+html,body{overflow-x:hidden}
+.tick{stroke:rgba(60,52,40,.28)!important;opacity:1!important;stroke-width:1.4!important}.tick.mid{stroke:rgba(60,52,40,.45)!important}.tick.major{stroke:#1E1B17!important;stroke-width:2!important}
+body.winding .tick{stroke:#1E1B17!important}
+.arc{opacity:1!important}
+.arc path{stroke:#D9D7D1!important;stroke-width:9!important;stroke-linecap:round!important}
+.arc.sel path{stroke:#CFCCC5!important}
+.arc.live path{stroke:var(--acc)!important}
+.marker .hl{display:none}
+.marker .dot{fill:#EFEEEA!important;stroke:none!important}
+.marker.sel .dot{fill:#EFEEEA!important}
+.marker text{fill:var(--ink)!important;font:500 10px "IBM Plex Mono",monospace}
+.marker.sel text{fill:var(--ink)!important}
+.marker .selr{fill:none;stroke:#1E1B17;stroke-width:1.1;opacity:0}
+.marker.sel .selr{opacity:1}
+.ripple{stroke:var(--acc-edge)!important}
+.needle{stroke:#1E1B17!important;stroke-width:1.2!important}
+.needle-tip{fill:#EFEEEA!important;filter:url(#pegLift)}
+/* play: a broad white dial cap in a shallow round well, no light; it sinks a touch while it runs */
+.power{border:0!important;background:radial-gradient(circle at 50% 50%,#ECEBE7 60%,#E6E5E1)!important;box-shadow:1px 1.5px 3px rgba(60,52,40,.16) inset,-1px -1px 2px rgba(255,255,255,.8) inset,1px 1px 0 rgba(255,255,255,.95)!important;width:19%!important}
+.power::after{display:none!important}
+.power::before{content:""!important;position:absolute;inset:11%!important;border-radius:50%;z-index:-1;transform:none!important;
+ background:radial-gradient(circle at 50% 45%,#FDFDFC,#F6F5F2 62%,#EEEDE9 92%,#F7F6F3)!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 0 0 4px rgba(250,250,248,.6) inset,0 0 0 5px rgba(60,52,40,.04) inset,3px 7px 12px rgba(60,52,40,.20),1px 2px 3px rgba(60,52,40,.16)!important;transition:box-shadow .15s,transform .15s}
+body.playing .power::before{background:radial-gradient(circle at 50% 45%,#FDFDFC,#F6F5F2 62%,#EEEDE9 92%,#F7F6F3)!important;box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 0 0 4px rgba(250,250,248,.6) inset,0 0 0 5px rgba(60,52,40,.04) inset,1.5px 3px 6px rgba(60,52,40,.18),.6px 1px 1.5px rgba(60,52,40,.16)!important;transform:scale(.985)!important}
+.power svg,body.playing .power svg{stroke:rgba(60,52,40,.55)!important;width:22%!important;height:22%!important}#iconPlay polygon{fill:rgba(60,52,40,.55)!important}
+.power:active::before{transform:scale(.97)!important}
+/* modules are panels seated in a frame */
+.col,.fxrow,#sounds{gap:5px!important}
+.mod{position:relative;border:0!important;border-radius:0!important;
+ box-shadow:0 0 0 1px rgba(60,52,40,.26),0 0 0 2px rgba(60,52,40,.06),1px 1px 0 2px rgba(255,255,255,.6),1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(60,52,40,.07) inset!important;
+ background-color:var(--card)!important;background-image:linear-gradient(var(--s1a,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s2a,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s3a,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s4a,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px);
+ background-size:5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px;
+ background-position:left 5.5px top 5.5px,left 3px top 3px,right 5.5px top 5.5px,right 3px top 3px,left 5.5px bottom 5.5px,left 3px bottom 3px,right 5.5px bottom 5.5px,right 3px bottom 3px;background-repeat:no-repeat}
+.mod::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--tooth);background-size:240px 240px;opacity:.5}
+.mod h2{border-bottom:1px solid rgba(60,52,40,.10)!important;box-shadow:0 1px 0 rgba(255,255,255,.9)}
+.mod.snd.cur{box-shadow:0 0 0 1px rgba(60,52,40,.26),0 0 0 2px rgba(60,52,40,.06),1px 1px 0 2px rgba(255,255,255,.6),1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(60,52,40,.07) inset!important}
+/* the slot number: a round window, lit for the sound in hand */
+.sw{border:0!important;background:var(--well)!important;box-shadow:1px 1.2px 2px rgba(60,52,40,.32) inset,1px 1px 0 rgba(255,255,255,.9)!important;color:var(--ink)!important}
+.mod.snd.cur .sw{background:var(--lamp)!important;box-shadow:var(--bevel),1px 1px 0 rgba(255,255,255,.9)!important;color:var(--ink)!important}
+.sdur{color:var(--dim)}
+/* buttons sit in holes */
+.sq,.add{position:relative;isolation:isolate;border:0!important;border-radius:0!important;background:var(--well)!important;box-shadow:var(--hole)!important;color:var(--ink)!important}
+.sq::before,.add::before{content:"";position:absolute;inset:2px;z-index:-1;background:var(--face);background-size:240px 240px,100% 100%;box-shadow:var(--cap)}
+.sq:active::before,.add:active::before{box-shadow:1px 1px 0 rgba(255,255,255,.7) inset,.4px .6px .6px rgba(40,32,20,.28)}
+.sq.on::before{inset:2.5px;background:var(--tooth),linear-gradient(160deg,#E2E0DA,#E9E7E2);background-size:240px 240px,100% 100%;box-shadow:var(--down)}
+.sq.on{font-weight:500}
+/* knobs: Lull's */
+.knob-face{border:0!important;width:60px!important;height:60px!important;background:none!important}
+.knob-face>i,.knob-face>.knob-ind{display:none!important}
+.knob-face canvas{position:absolute;inset:0;width:60px;height:60px}
+.knob-label{opacity:1!important;letter-spacing:.15em}
+.knob-val{display:none!important}
+/* compact modules: the knobs show their own setting */
+.mod{padding:12px 14px 14px!important}
+.mod h2{margin-bottom:12px!important;padding-bottom:8px!important}
+.mod.fx h2{margin-bottom:12px!important}
+.mod.fx .knobs{row-gap:8px!important}
+.mod.snd{padding-top:12px!important}
+.mod.snd .sel-row{margin-bottom:10px!important}
+.mod.snd .btns{margin-top:12px!important}
+.knob{gap:3px!important}
+.sq{height:28px!important}
+.add{height:34px!important}
+body.dragover::after{background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);border:1px dashed rgba(60,52,40,.4)}
 </style>
 </head>
 <body>
@@ -167,17 +252,32 @@ body.dragover::after{background:color-mix(in srgb,var(--paper) 88%,transparent);
   <section>
     <div class="stage">
       <svg viewBox="0 0 500 500" id="loopSvg">
+        <defs>
+          <filter id="plinth" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="7" dy="10" stdDeviation="9" flood-color="#3C3428" flood-opacity=".18"/><feDropShadow dx="1" dy="1.4" stdDeviation="1" flood-color="#3C3428" flood-opacity=".28"/></filter>
+          <filter id="engrave" x="-5%" y="-5%" width="110%" height="110%"><feOffset in="SourceAlpha" dx=".8" dy=".8" result="o"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="o" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="slot" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feOffset dx="1.3" dy="1.8"/><feGaussianBlur stdDeviation="1.2" result="o"/>
+            <feFlood flood-color="#3C3428" flood-opacity=".5"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="sh"/>
+            <feOffset in="SourceAlpha" dx=".9" dy=".9" result="so"/><feComposite in="so" in2="SourceAlpha" operator="out" result="lm"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="lm" operator="in" result="lip"/>
+            <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter>
+          <filter id="bowl" x="-5%" y="-5%" width="110%" height="110%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feOffset dx="4" dy="6"/><feGaussianBlur stdDeviation="5" result="o"/>
+            <feFlood flood-color="#3C3428" flood-opacity=".26"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="sh"/>
+            <feOffset in="SourceAlpha" dx="-1" dy="-1" result="so"/><feComposite in="SourceAlpha" in2="so" operator="out" result="lm"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="lm" operator="in" result="lip"/>
+            <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/><feMergeNode in="lip"/></feMerge></filter>
+          <filter id="rail" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="1.6" dy="2.4" stdDeviation="1.6" flood-color="#3C3428" flood-opacity=".28"/></filter>
+          <filter id="pegLift" x="-60%" y="-60%" width="260%" height="260%"><feDropShadow dx="3.5" dy="5" stdDeviation="3.5" flood-color="#3C3428" flood-opacity=".26"/><feDropShadow dx=".6" dy=".9" stdDeviation=".7" flood-color="#3C3428" flood-opacity=".32"/></filter>
+          <linearGradient id="litArc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--acc-hi)"/><stop offset=".5" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--acc-deep)"/></linearGradient>
+        </defs>
+        <circle cx="250" cy="250" r="224" fill="#EFEEEA" filter="url(#plinth)"></circle>
+        <circle cx="250" cy="250" r="193" fill="#EAE9E5" filter="url(#bowl)"></circle>
+        <circle cx="250" cy="250" r="179" fill="none" stroke="#F1F0EC" stroke-width="5" filter="url(#rail)"></circle>
         <circle id="ringHit" cx="250" cy="250" r="192"></circle>
-        <g id="sys">
-          <g id="orbits"></g>
-          <g id="ticks"></g>
-          <g id="arcs"></g>
-          <g id="ripples"></g>
-          <g id="markers"></g>
-        </g>
+        <g filter="url(#engrave)"><g class="mirror"><g id="orbits"></g><g id="ticks"></g></g></g>
+        <g filter="url(#slot)"><g id="sys"><g id="arcs"></g></g></g>
+        <g class="mirror"><g id="ripples"></g></g>
+        <g filter="url(#pegLift)"><g class="mirror"><g id="markers"></g></g></g>
         <line id="playhead" class="playhead-tick" x1="0" y1="0" x2="0" y2="0"></line>
-        <line class="needle" x1="250" y1="210" x2="250" y2="34"></line>
-        <circle class="needle-tip" cx="250" cy="30" r="4"></circle>
+        <line class="needle" x1="250" y1="200" x2="250" y2="36"></line>
+        <circle class="needle-tip" cx="250" cy="32" r="5"></circle>
       </svg>
       <button class="power" id="playToggle" aria-label="Play / stop">
         <svg id="iconPlay" viewBox="0 0 24 24"><polygon points="7,4 19,12 7,20"></polygon></svg>
@@ -269,10 +369,49 @@ const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['001
 const inp=document.getElementById('timeBadge'),c=document.getElementById('ltDots');let last='',lh=0;
 function draw(){const t=inp.value.trim(),h=innerWidth<900?24:32;if(t===last&&h===lh)return;last=t;lh=h;
  const p=h/7,dpr=Math.min(2,devicePixelRatio||1);let w=0;for(const ch of t){const g=F[ch];w+=((g?g[0].length:3)+1)*p}w-=p;
- c.style.width=w+'px';c.style.height=h+'px';c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
- let x0=0;for(const ch of t){const g=F[ch];if(!g){x0+=4*p;continue}g.forEach((row,j)=>{for(let i=0;i<row.length;i++){const on=row[i]==='1';x.fillStyle=on?'#EDEBE6':'#34363C';x.beginPath();x.arc(x0+i*p+p/2,j*p+p/2,on?p*.4:p*.2,0,6.2832);x.fill()}});x0+=(g[0].length+1)*p}}
+ w+=p*.6;c.style.width=w+'px';c.style.height=(h+p*.6)+'px';c.width=Math.ceil(w*dpr);c.height=Math.ceil((h+p*.6)*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const r=p*.38,ON=new Path2D(),OFF=new Path2D(),HI=new Path2D();let x0=0;for(const ch of t){const g=F[ch];if(!g){x0+=4*p;continue}g.forEach((row,j)=>{for(let i=0;i<row.length;i++){const on=row[i]==='1',px=x0+i*p+p/2,py=j*p+p/2,rr=on?r:r*.42,P=on?ON:OFF;P.moveTo(px+rr,py);P.arc(px,py,rr,0,6.2832);if(on){HI.moveTo(px-r*.3+r*.36,py-r*.3);HI.arc(px-r*.3,py-r*.3,r*.36,0,6.2832)}}});x0+=(g[0].length+1)*p}
+ x.save();x.translate(r*.14,r*.14);x.fillStyle='rgba(255,255,255,.95)';x.fill(OFF);x.restore();x.fillStyle='rgba(60,52,40,.24)';x.fill(OFF);
+ x.save();x.shadowColor='rgba(60,52,40,.5)';x.shadowBlur=r*.7*dpr;x.shadowOffsetX=r*.32*dpr;x.shadowOffsetY=r*.45*dpr;x.fillStyle='#161616';x.fill(ON);x.restore();x.fillStyle='rgba(255,255,255,.28)';x.fill(HI)}
 (function loop(){draw();setTimeout(loop,150)})();
 window.addEventListener('orbit:select',e=>{document.querySelectorAll('#arcs .arc').forEach(a=>a.classList.toggle('sel',+a.dataset.arc===e.detail))});
+})();
+</script>
+
+<script>
+// ═══ Paper Panel
+(function(){
+// one accent in, a backlit palette out
+function pal(acc){const hx=[1,3,5].map(i=>parseInt(acc.slice(i,i+2),16)/255),[r,g,b]=hx,mx=Math.max(r,g,b),mn=Math.min(r,g,b),L=(mx+mn)/2,d=mx-mn;let H=0,S=0;
+ if(d){S=d/(1-Math.abs(2*L-1));H=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;if(H<0)H+=360}
+ const c=(h,s,l,a)=>`hsla(${((h%360)+360)%360},${Math.max(0,Math.min(100,s*100)).toFixed(1)}%,${Math.max(0,Math.min(100,l*100)).toFixed(1)}%,${a??1})`;
+ return{acc,hi:c(H+8,S,L+(1-L)*.55),mid:c(H+4,S,L+(1-L)*.27),edge:c(H-10,S*.76,L*.75),deep:c(H-14,S*.85,L*.53),shade:c(H-14,S*.8,L*.3,.4)}}
+const q=new URLSearchParams(location.search).get('acc'),P=pal(q?'#'+q:'#C2AEF2'),rs=document.documentElement.style;
+[['--acc',P.acc],['--tang',P.acc],['--acc-hi',P.hi],['--acc-mid',P.mid],['--acc-edge',P.edge],['--acc-deep',P.deep],['--acc-shade',P.shade]].forEach(([k,v])=>rs.setProperty(k,v));
+// the rings, ticks and pegs turn with the system, but the light does not: copy the turn onto their groups
+const sys=document.getElementById('sys'),mir=[...document.querySelectorAll('.mirror')];
+const sync=()=>{const t=sys.getAttribute('transform')||'';mir.forEach(m=>{if(m.getAttribute('transform')!==t)m.setAttribute('transform',t)})};
+new MutationObserver(sync).observe(sys,{attributes:true,attributeFilter:['transform']});sync();
+// pegs get a selection ring
+new MutationObserver(()=>{document.querySelectorAll('#markers .marker').forEach(m=>{if(m.querySelector('.selr'))return;const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','selr');c.setAttribute('r',14.5);m.insertBefore(c,m.querySelector('.dot'))})}).observe(document.getElementById('markers'),{childList:true});
+// Lull's knob: slits round it, a tall knurled cap seen straight down
+const SLIT_ON='#1E1B17',SLIT_OFF='rgba(60,52,40,.17)';
+function slitLine(x,x1,y1,x2,y2,w,fill){x.lineCap='butt';x.lineWidth=w;x.strokeStyle='rgba(255,255,255,.95)';x.beginPath();x.moveTo(x1+.9,y1+.9);x.lineTo(x2+.9,y2+.9);x.stroke();
+ x.strokeStyle=fill;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.lineWidth=w*.45;x.strokeStyle='rgba(40,30,15,.35)';x.beginPath();x.moveTo(x1-w*.22,y1-w*.22);x.lineTo(x2-w*.22,y2-w*.22);x.stroke()}
+function drawKnob(x,v){const S=104,c=S/2,A=f=>(-225+f*270)*Math.PI/180,N=30;
+ x.clearRect(0,0,S,S);x.save();x.translate(c,c);x.scale(.9,.9);x.translate(-c,-c);
+ for(let i=0;i<=N;i++){const f=i/N,a=A(f),maj=i%5===0,r0=maj?40:43,r1=maj?51:49,ca=Math.cos(a),sa=Math.sin(a);slitLine(x,c+ca*r0,c+sa*r0,c+ca*r1,c+sa*r1,maj?2.6:2,f<=v+.001?SLIT_ON:SLIT_OFF)}
+ const a=A(v),ca=Math.cos(a),sa=Math.sin(a),LA=-Math.PI*.75,RO=31,RI=23.5,Pp=new Path2D();Pp.arc(c,c,RO,0,6.2832);
+ x.save();x.fillStyle='#EFEEEA';x.shadowColor='rgba(60,52,40,.30)';x.shadowBlur=15;x.shadowOffsetX=8.5;x.shadowOffsetY=12;x.fill(Pp);
+ x.shadowColor='rgba(60,52,40,.22)';x.shadowBlur=5;x.shadowOffsetX=3;x.shadowOffsetY=4.2;x.fill(Pp);x.shadowColor='rgba(60,52,40,.32)';x.shadowBlur=1.6;x.shadowOffsetX=.7;x.shadowOffsetY=1;x.fill(Pp);x.restore();
+ for(let k=0;k<64;k++){const f=a+k/64*6.2832,s2=Math.round(218+Math.cos(f+.02-LA)*34);x.strokeStyle='rgb('+s2+','+(s2-2)+','+(s2-7)+')';x.lineWidth=1.5;x.beginPath();x.moveTo(c+Math.cos(f)*RI,c+Math.sin(f)*RI);x.lineTo(c+Math.cos(f)*RO,c+Math.sin(f)*RO);x.stroke()}
+ x.fillStyle='#F2F1ED';x.beginPath();x.arc(c,c,RI,0,6.2832);x.fill();x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(c,c,RI-.5,Math.PI*.9,Math.PI*1.85);x.stroke();
+ x.strokeStyle='rgba(60,52,40,.2)';x.beginPath();x.arc(c,c,RI-.4,-Math.PI*.15,Math.PI*.8);x.stroke();slitLine(x,c+ca*6,c+sa*6,c+ca*(RI-2),c+sa*(RI-2),3,SLIT_ON);x.restore()}
+const kn=new Map();
+(function tick(){document.querySelectorAll('.knob').forEach(el=>{let k=kn.get(el);if(!k){const f=el.querySelector('.knob-face'),c=document.createElement('canvas');c.width=c.height=104;f.appendChild(c);k={c,x:c.getContext('2d'),v:-1};kn.set(el,k)}
+  const v=parseFloat(el.style.getPropertyValue('--f'))||0;if(Math.abs(v-k.v)>.0005){k.v=v;drawKnob(k.x,v)}});requestAnimationFrame(tick)})();
+// screws turned by hand
+const scr=new WeakSet();setInterval(()=>document.querySelectorAll('.mod').forEach(m=>{if(scr.has(m))return;scr.add(m);for(let k=1;k<=4;k++)m.style.setProperty('--s'+k+'a',Math.round(Math.random()*180)+'deg')}),300);
 })();
 </script>
 </body>
