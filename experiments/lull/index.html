@@ -49,32 +49,46 @@ button:active{background:var(--edge)}
 #viz{position:absolute;inset:0;width:100%;height:100%}
 #ps{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:calc(var(--fs,12px)*1.15);letter-spacing:.3em;background:var(--paper);padding:calc(var(--u)*6) calc(var(--u)*12);border:var(--hair);white-space:nowrap}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="deboss" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
- <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 0 -1.8 0 0"/><feComposite in2="SourceAlpha" operator="in" result="mask"/>
- <feComposite in="SourceGraphic" in2="mask" operator="in" result="org"/>
- <!-- two bulbs behind the window at ten and two o'clock; it falls darker toward the bottom -->
- <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='a'%20cx='.27'%20cy='.16'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23FFE9AE'%20stop-opacity='.95'/%3E%3Cstop%20offset='.45'%20stop-color='%23FFD27A'%20stop-opacity='.45'/%3E%3Cstop%20offset='1'%20stop-color='%23FFC060'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient%20id='b'%20cx='.73'%20cy='.16'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23FFE9AE'%20stop-opacity='.95'/%3E%3Cstop%20offset='.45'%20stop-color='%23FFD27A'%20stop-opacity='.45'/%3E%3Cstop%20offset='1'%20stop-color='%23FFC060'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23a%29'/%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23b%29'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="bulbs"/>
- <feComposite in="bulbs" in2="mask" operator="in" result="lamp"/>
- <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='d'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23B8561A'%20stop-opacity='0'/%3E%3Cstop%20offset='.45'%20stop-color='%23B8561A'%20stop-opacity='.12'/%3E%3Cstop%20offset='1'%20stop-color='%23A0460F'%20stop-opacity='.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23d%29'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="fall"/>
- <feComposite in="fall" in2="mask" operator="in" result="low"/>
- <feGaussianBlur in="mask" stdDeviation="5" result="deep"/>
- <feComponentTransfer in="deep" result="far"><feFuncA type="table" tableValues="1 .3 0 0"/></feComponentTransfer>
- <feFlood flood-color="#D9711E" flood-opacity=".35"/><feComposite in2="far" operator="in"/><feComposite in2="mask" operator="in" result="edge"/>
- <feMerge result="lit"><feMergeNode in="org"/><feMergeNode in="low"/><feMergeNode in="edge"/><feMergeNode in="lamp"/></feMerge>
- <!-- a bevel down into the hole: the far wall catches light, the near wall falls dark -->
- <feComponentTransfer in="mask" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
- <feGaussianBlur in="inv" stdDeviation="1.6" result="hgt"/>
- <feDiffuseLighting in="hgt" surfaceScale="3.2" diffuseConstant="1" lighting-color="#fff" result="lt"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting>
- <feComposite in="lit" in2="lt" operator="arithmetic" k1="1.29" k2="0" k3="0" k4="0" result="bev"/>
- <feComposite in="bev" in2="mask" operator="in" result="win"/>
- <feOffset in="mask" dx="1" dy="1" result="mo"/><feComposite in="mo" in2="mask" operator="out" result="rim0"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="rim0" operator="in" result="rim"/>
- <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/><feMergeNode in="win"/></feMerge></filter>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="deboss" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"></filter>
  <filter id="wellIn" x="-10%" y="-10%" width="120%" height="120%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="1.2"/><feOffset dx="1.1" dy="1.5" result="o"/><feFlood flood-color="#3C3428" flood-opacity=".3"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="sh"/>
   <feOffset in="SourceAlpha" dx=".9" dy=".9" result="m1"/><feComposite in="m1" in2="SourceAlpha" operator="out" result="lip0"/><feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="lip0" operator="in" result="lip"/>
   <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter>
  <filter id="faceLift" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1" dy="1.4" stdDeviation="1" flood-color="#3C3428" flood-opacity=".26"/></filter>
  <filter id="faceLow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx=".4" dy=".5" stdDeviation=".4" flood-color="#3C3428" flood-opacity=".26"/></filter>
 </svg>
+<script>
+/* Backlight: one accent in, the whole lit-from-behind palette out.
+   Two bulbs at ten and two o'clock, falling darker toward the bottom, a deeper edge, a bevel down into the hole.
+   Call backlight('#hex') once per app; graphics drawn in that accent on a canvas with filter:url(#deboss) get lit. */
+function backlight(acc){
+ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+ const toHsl=([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,s,l]};
+ const hsl=(h,s,l)=>`hsl(${((h%360)+360)%360} ${Math.max(0,Math.min(100,s*100))}% ${Math.max(0,Math.min(100,l*100))}%)`;
+ const rgb=hx(acc),[H,S,L]=toHsl(rgb);
+ const P={hi:hsl(H+8,S,L+(1-L)*.55),mid:hsl(H+4,S,L+(1-L)*.27),edge:hsl(H-10,S*.76,L*.75),fall:hsl(H-13,S*.75,L*.64),deep:hsl(H-14,S*.85,L*.53),shade:`hsl(${H-14} ${S*80}% ${L*30}% / .4)`};
+ const r=document.documentElement.style;r.setProperty('--acc',acc);r.setProperty('--tang',acc);r.setProperty('--acc-hi',P.hi);r.setProperty('--acc-mid',P.mid);r.setProperty('--acc-edge',P.edge);r.setProperty('--acc-deep',P.deep);r.setProperty('--acc-shade',P.shade);
+ // pick out accent pixels: weight each channel by how far the accent sits from grey, so ink, paper and white drop out
+ const m=(rgb[0]+rgb[1]+rgb[2])/3,w=rgb.map(c=>c-m),n=w.reduce((a,c)=>a+c*c,0)||1,k=1.35/n,W=w.map(c=>+(c*k).toFixed(3));
+ const img=t=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'>${t}</svg>`);
+ const bulb=cx=>`<radialGradient id='b${cx}' cx='${cx}' cy='.16' r='.5'><stop offset='0' stop-color='${P.hi}' stop-opacity='.95'/><stop offset='.45' stop-color='${P.mid}' stop-opacity='.45'/><stop offset='1' stop-color='${P.mid}' stop-opacity='0'/></radialGradient>`;
+ const bulbs=img(`<defs>${bulb(.27)}${bulb(.73)}</defs><rect width='100' height='100' fill='url(#b0.27)'/><rect width='100' height='100' fill='url(#b0.73)'/>`);
+ const fall=img(`<defs><linearGradient id='d' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${P.fall}' stop-opacity='0'/><stop offset='.45' stop-color='${P.fall}' stop-opacity='.12'/><stop offset='1' stop-color='${P.deep}' stop-opacity='.55'/></linearGradient></defs><rect width='100' height='100' fill='url(#d)'/>`);
+ document.getElementById('deboss').innerHTML=`
+ <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${W[0]} ${W[1]} ${W[2]} 0 0"/><feComposite in2="SourceAlpha" operator="in" result="mask"/>
+ <feComposite in="SourceGraphic" in2="mask" operator="in" result="org"/>
+ <feImage href="${bulbs}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="bulbs"/><feComposite in="bulbs" in2="mask" operator="in" result="lamp"/>
+ <feImage href="${fall}" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="fall"/><feComposite in="fall" in2="mask" operator="in" result="low"/>
+ <feGaussianBlur in="mask" stdDeviation="5" result="deep"/><feComponentTransfer in="deep" result="far"><feFuncA type="table" tableValues="1 .3 0 0"/></feComponentTransfer>
+ <feFlood flood-color="${P.edge}" flood-opacity=".35"/><feComposite in2="far" operator="in"/><feComposite in2="mask" operator="in" result="edge"/>
+ <feMerge result="lit"><feMergeNode in="org"/><feMergeNode in="low"/><feMergeNode in="edge"/><feMergeNode in="lamp"/></feMerge>
+ <feComponentTransfer in="mask" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="1.6" result="hgt"/>
+ <feDiffuseLighting in="hgt" surfaceScale="3.2" diffuseConstant="1" lighting-color="#fff" result="lt"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting>
+ <feComposite in="lit" in2="lt" operator="arithmetic" k1="1.29" k2="0" k3="0" k4="0" result="bev"/><feComposite in="bev" in2="mask" operator="in" result="win"/>
+ <feOffset in="mask" dx="1" dy="1" result="mo"/><feComposite in="mo" in2="mask" operator="out" result="rim0"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="rim0" operator="in" result="rim"/>
+ <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/><feMergeNode in="win"/></feMerge>`;
+ return P}
+backlight(new URLSearchParams(location.search).get('acc')?'#'+new URLSearchParams(location.search).get('acc'):'#FFB94A');
+</script>
 <header class="top">
   <h1>lull</h1>
   <span class="sp"></span>
@@ -218,12 +232,19 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .cloudb:active .face{filter:url(#faceLow);transform:scale(.95) translate(.4px,.6px)}
 .cloudb:active svg{fill:none}
 
+/* ===== Wave selectors: a row of round keys; the chosen one is pressed in and lit ===== */
+.wv{display:flex;justify-content:space-between;gap:calc(var(--u)*3);margin:auto 0 0}
+.ftop{margin-top:auto!important}
+.wv+.fds,.ftop+.fds{margin-top:0}
+.ftph{visibility:hidden}
+.wv .circ{width:calc(var(--u)*17);height:calc(var(--u)*17)}
+.wv .circ svg{stroke-width:1.5}
 /* ===== Orange is lit from behind, like an old dial window: hot spots inside, a bevel down into it ===== */
-:root{--lamp:radial-gradient(ellipse 50% 70% at 27% 16%,rgba(255,233,174,.9),rgba(255,210,122,0) 75%),radial-gradient(ellipse 50% 70% at 73% 16%,rgba(255,233,174,.9),rgba(255,210,122,0) 75%),linear-gradient(180deg,#FFB13F 30%,#E8832A 80%,#C9621A 100%);
- --bevel:2px 2px 0 rgba(110,50,0,.32) inset,1px 1px 3px rgba(110,50,0,.4) inset,-1.5px -1.5px 0 rgba(255,236,190,.6) inset}
-.sw[aria-pressed=true] i{background:var(--tang)!important;box-shadow:2px 2px 4px rgba(120,70,0,.45) inset,-1px -1px 0 rgba(255,255,255,.5) inset!important}
-.led.hit,.led.glim{background:radial-gradient(circle at 50% 22%,#FFE9B0,#FFB13F 50%,#D06A1A)!important;box-shadow:1.2px 1.2px 0 rgba(110,50,0,.35) inset,-1px -1px 0 rgba(255,236,190,.6) inset,1px 1px 0 rgba(255,255,255,.9)!important}
-.led.glim{background:radial-gradient(circle at 50% 22%,#F5D9A0,#E8B56A 50%,#C98A4A)!important}
+:root{--lamp:radial-gradient(ellipse 50% 70% at 27% 16%,var(--acc-hi),transparent 75%),radial-gradient(ellipse 50% 70% at 73% 16%,var(--acc-hi),transparent 75%),linear-gradient(180deg,var(--acc) 30%,var(--acc-edge) 80%,var(--acc-deep) 100%);
+ --bevel:2px 2px 0 var(--acc-shade) inset,1px 1px 3px var(--acc-shade) inset,-1.5px -1.5px 0 rgba(255,255,255,.5) inset}
+.sw[aria-pressed=true] i{background:var(--tang)!important;box-shadow:2px 2px 4px var(--acc-shade) inset,-1px -1px 0 rgba(255,255,255,.5) inset!important}
+.led.hit,.led.glim{background:radial-gradient(circle at 50% 22%,var(--acc-hi),var(--acc) 50%,var(--acc-edge))!important;box-shadow:1.2px 1.2px 0 var(--acc-shade) inset,-1px -1px 0 rgba(255,236,190,.6) inset,1px 1px 0 rgba(255,255,255,.9)!important}
+.led.glim{opacity:.6}
 #bGo.on::before{background:var(--lamp)!important;box-shadow:var(--bevel),.4px .6px .6px rgba(40,32,20,.28)!important}
 
 .mod .led{transform:translate(-9px,2px)!important}
@@ -231,6 +252,10 @@ body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 .rack{gap:5px!important;padding:5px;align-items:stretch}
 .mod{box-shadow:0 0 0 1px rgba(60,52,40,.26),0 0 0 2px rgba(60,52,40,.06),1px 1px 0 2px rgba(255,255,255,.6),1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(60,52,40,.07) inset!important;
  background-color:var(--card)!important;background-image:linear-gradient(var(--s1,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s2,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s3,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s4,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px);background-size:5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px;background-position:left 5.5px top 5.5px,left 3px top 3px,right 5.5px top 5.5px,right 3px top 3px,left 5.5px bottom 5.5px,left 3px bottom 3px,right 5.5px bottom 5.5px,right 3px bottom 3px;background-repeat:no-repeat}
+
+.wv .circ.on{background:#E0DED9!important}
+.wv .circ.on::before{background:var(--lamp)!important;box-shadow:var(--bevel),.4px .6px .6px rgba(40,32,20,.28)!important;transform:scale(.98)!important}
+.wv .circ.on svg{stroke:var(--ink)!important}
 </style>
 <div class="case" id="case"><main class="rack" id="rack"></main></div>
 
@@ -268,9 +293,10 @@ const RT=DST.map(()=>({s:-1,v:.6,e:0}));
 const sv=[0,0,0,0,0],env={kick:0,chord:0,bell:0};
 
 const SK='lull-v7';let svT;
-const save=()=>{try{localStorage.setItem(SK,JSON.stringify({p:MODS.map(m=>[m.on,m.ps.map(q=>q.v)]),rt:RT.map(r=>[r.s,r.v])}))}catch(e){}};
+const WV={pads:'sawtooth',sub:'sine',drone:'sine'},WAVES=['sine','triangle','sawtooth','square'],WCOMP={sine:1,triangle:.9,sawtooth:.55,square:.42};
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify({p:MODS.map(m=>[m.on,m.ps.map(q=>q.v)]),rt:RT.map(r=>[r.s,r.v]),wv:WV}))}catch(e){}};
 const saveSoon=()=>{clearTimeout(svT);svT=setTimeout(save,600)};
-try{const d=JSON.parse(localStorage.getItem(SK));if(d){d.p.forEach((x,i)=>{const m=MODS[i];if(!m)return;if(m.on!==undefined&&x[0]!=null)m.on=x[0];x[1].forEach((v,j)=>{const q=m.ps[j];if(q&&q.t!=='a'&&typeof v==='number')q.v=v})});(d.rt||[]).forEach((x,j)=>{if(RT[j]){RT[j].s=x[0];RT[j].v=x[1]}})}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(SK));if(d){d.p.forEach((x,i)=>{const m=MODS[i];if(!m)return;if(m.on!==undefined&&x[0]!=null)m.on=x[0];x[1].forEach((v,j)=>{const q=m.ps[j];if(q&&q.t!=='a'&&typeof v==='number')q.v=v})});(d.rt||[]).forEach((x,j)=>{if(RT[j]){RT[j].s=x[0];RT[j].v=x[1]}});if(d.wv)for(const k in WV)if(WAVES.includes(d.wv[k]))WV[k]=d.wv[k]}}catch(e){}
 M.cloud.P.frz.v=0;M.air.on=1;
 
 /* granular cloud: runs in an AudioWorklet, or a ScriptProcessor fallback */
@@ -293,7 +319,7 @@ class CP extends AudioWorkletProcessor{constructor(){super();this.c=new Cloud(sa
 process(i,o){const a=i[0]||[],q=o[0],l=a[0]||this.z,r=a[1]||l;if(l.length!==q[0].length)return true;this.c.process(l,r,q[0],q[1]||q[0]);return true}}
 registerProcessor('cloud',CP);`;
 
-let ready=false,LP={},airLP,rainG,rainD,stormG,stormE,waveG,waveF,waveP,birdB,wph=0,thT=8,birdT=2,crT=1,drumSh,drumG,crushC=-1,subF,subPre,subPost,subDuck,subEnv,subO,subO2,an,ac,initP,cset=()=>{},out,master,fxIn,cloudOut,verbIn,verbOut,tapeIn,tapeOut,dl,dr,fbg,wowG,padF,padDuck,padLfoG,droneF,dro=[],drumF,airF,airG,airP,bellBus,bellEcho,noise;
+let subWG,padWG=null,ready=false,LP={},airLP,rainG,rainD,stormG,stormE,waveG,waveF,waveP,birdB,wph=0,thT=8,birdT=2,crT=1,drumSh,drumG,crushC=-1,subF,subPre,subPost,subDuck,subEnv,subO,subO2,an,ac,initP,cset=()=>{},out,master,fxIn,cloudOut,verbIn,verbOut,tapeIn,tapeOut,dl,dr,fbg,wowG,padF,padDuck,padLfoG,droneF,dro=[],drumF,airF,airG,airP,bellBus,bellEcho,noise;
 const CH={};let padVoices=[];
 let playing=false,nt=0,step=0,chordLeft=0,chord=null,pat=null,autoFrz=0,susT;
 
@@ -321,12 +347,12 @@ function init(){
  const ctp=G(.12);cloudOut.connect(ctp);ctp.connect(tapeIn);
  ['pads','sub','drone','bells','drums','air'].forEach(id=>{const i=G(),l=G(0),c=G(0),v=G(id==='sub'?.32:.3);i.connect(l);l.connect(master);l.connect(c);c.connect(fxIn);l.connect(v);v.connect(verbIn);CH[id]={i,l,c}});
  subF=F('lowpass',300);const sh=ac.createWaveShaper();{const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*2.5)/Math.tanh(2.5)}sh.curve=c}
- subPre=G(1);subPost=G(1);subDuck=G(1);subEnv=G(0);subO=O('sine',55);subO2=O('triangle',55);const s2g=G(.22);subO.connect(subEnv);subO2.connect(s2g);s2g.connect(subEnv);subEnv.connect(subPre);subPre.connect(sh);sh.connect(subPost);subPost.connect(subF);subF.connect(subDuck);subDuck.connect(CH.sub.i);subO.start();subO2.start();
+ subPre=G(1);subPost=G(1);subDuck=G(1);subEnv=G(0);subO=O(WV.sub,55);subO2=O('triangle',55);const s2g=G(.22);subWG=G(WCOMP[WV.sub]);subO.connect(subWG);subWG.connect(subEnv);subO2.connect(s2g);s2g.connect(subEnv);subEnv.connect(subPre);subPre.connect(sh);sh.connect(subPost);subPost.connect(subF);subF.connect(subDuck);subDuck.connect(CH.sub.i);subO.start();subO2.start();
  padF=F('lowpass',800);padDuck=G(1);padF.connect(padDuck);padDuck.connect(CH.pads.i);
  const pt=G(.12);CH.pads.l.connect(pt);pt.connect(tapeIn);
  const pl2=O('sine',.11);padLfoG=G(7);pl2.connect(padLfoG);pl2.start();
  droneF=F('lowpass',500);droneF.connect(CH.drone.i);
- [['sine',0,.34],['triangle',12,.11],['sine',7,.07],['triangle',12,.11]].forEach(([t,iv,g])=>{const o=O(t,110),gg=G(g);o.connect(gg);gg.connect(droneF);o.start();o.iv=iv;dro.push(o)});
+ [['sine',0,.34],['triangle',12,.11],['sine',7,.07],['triangle',12,.11]].forEach(([t,iv,g])=>{const sw=t==='sine',o=O(sw?WV.drone:t,110),gg=G(sw?g*WCOMP[WV.drone]:g);o.connect(gg);gg.connect(droneF);o.start();o.iv=iv;if(sw){o.sw=1;o.g0=g;o.gg=gg}dro.push(o)});
  bellBus=G();bellBus.connect(CH.bells.i);bellEcho=G(0);CH.bells.l.connect(bellEcho);bellEcho.connect(tapeIn);
  drumF=F('lowpass',3000);drumSh=ac.createWaveShaper();drumG=G(.8);drumF.connect(drumSh);drumSh.connect(drumG);drumG.connect(CH.drums.i);
  const nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;noise=nb;
@@ -378,11 +404,16 @@ function newChord(t){
  if(aud('bells')&&E('bells','dens')>.15){const n=3+(Math.random()*3|0),o=72+key-(key>5?12:0);for(let i=0;i<n;i++)if(Math.random()<.8)bell(t+spb()*2*(i+1),o+chord.tones[i%chord.tones.length]+(i>=chord.tones.length?12:0),.55-i*.06)}
  at(t,()=>{env.chord=1;M.pads.act=1;sprites.push({k:'s',t:0})});
 }
+function applyWave(id){if(!ac)return;const w=WV[id],t=ac.currentTime;
+ if(id==='sub'&&subO){subO.type=w;subWG.gain.setTargetAtTime(WCOMP[w],t,.02)}
+ if(id==='drone')dro.forEach(o=>{if(o.sw){o.type=w;o.gg.gain.setTargetAtTime(o.g0*WCOMP[w],t,.02)}});
+ if(id==='pads')padVoices.forEach(v=>{const x=v.o[0];if(x&&x.cg){x.type=w;x.cg.gain.setTargetAtTime(WCOMP[w]/WCOMP.sawtooth,t,.02)}})}
+window._wv=()=>[subO&&subO.type,subWG&&+subWG.gain.value.toFixed(2),dro.map(o=>o.type),padVoices.map(v=>v.o[0].type)];
 function padChord(t,notes){
  const att=1.2+(1-E('pads','move'))*4,rel=2.6;
  padVoices.forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,rel/3);v.o.forEach(o=>o.stop(t+rel*2))});
  padVoices=notes.map((m,i)=>{const g=G(0),pn=ac.createStereoPanner();pn.pan.value=(i/(notes.length-1)-.5)*1.3;g.gain.setTargetAtTime(.085,t,att/3);
-  const o=[['sawtooth',-1],['triangle',1]].map(([ty,dd])=>{const x=O(ty,mtof(m));x.detune.value=dd*(5+E('pads','spread')*9);padLfoG.connect(x.detune);x.connect(g);x.start(t);x.onended=()=>{x.disconnect();g.disconnect()};return x});
+  const o=[[WV.pads,-1],['triangle',1]].map(([ty,dd])=>{const x=O(ty,mtof(m));x.detune.value=dd*(5+E('pads','spread')*9);padLfoG.connect(x.detune);if(dd<0){const cg=G(WCOMP[ty]/WCOMP.sawtooth);x.connect(cg);cg.connect(g);x.cg=cg}else x.connect(g);x.start(t);x.onended=()=>{x.disconnect();g.disconnect()};return x});
   g.connect(pn);pn.connect(padF);return{g,o}});
 }
 function bell(t,m,v){
@@ -523,7 +554,8 @@ async function start(){
 
 /* ui */
 const $$=s=>[...document.querySelectorAll(s)];
-const INK='#161616',PAPER='#EEECE8',PERI='#FFB94A',MINT='#FFB94A',TANG='#FFB94A',PINK='#FFB94A',DIM='#9B9893',GROUND='#DAD8D3',DIMDOT='#BDBAB4',SKY='#141414',SKYDIM='#2B2B2B';
+const ACC=(document.documentElement.style.getPropertyValue('--acc')||'#FFB94A').trim();
+const INK='#161616',PAPER='#EEECE8',PERI=ACC,MINT=ACC,TANG=ACC,PINK=ACC,DIM='#9B9893',GROUND='#DAD8D3',DIMDOT='#BDBAB4',SKY='#141414',SKYDIM='#2B2B2B';
 const MC={core:TANG,pads:TANG,sub:TANG,drone:TANG,bells:TANG,drums:TANG,air:TANG,cloud:TANG,space:TANG,patch:TANG};
 const SHORT={MOTION:'MOVE',SPREAD:'SPRD',DENSITY:'DENS',REGISTER:'REG',SHIMMER:'SHIM',REVERSE:'REV',FEEDBACK:'FDBK',REPEATS:'RPTS',REVERB:'VERB',VOLUME:'VOL',ARRANGE:'ARR',FREEZE:'FRZ'};
 const lab=q=>SHORT[q.n]||q.n;
@@ -538,6 +570,7 @@ function hdr(){
  $('#bGo .ic').setAttribute('d',playing?'M6 6h12v12H6z':'M8 5.5v13l11-6.5z');$('#bGo').setAttribute('aria-label',playing?'Rest':'Start');$('#bGo').classList.toggle('on',playing);
  $('#ps').hidden=playing;
 }
+const WICO={sine:'M3 12C6 3 9 3 12 12S18 21 21 12',triangle:'M3 16L7.5 6L12 16L16.5 6L21 16',sawtooth:'M3 17L11 7V17L19 7V17',square:'M3 16V8H9V16H15V8H21'};
 const at2=(m,i)=>`data-m="${m.id}" data-q="${i}"`;
 const VZ={pads:260,drums:452,cloud:220,sub:260,drone:260,bells:260,space:260};
 function modHTML(m,ix){const no=String(ix+1).padStart(2,'0');
@@ -553,9 +586,12 @@ function modHTML(m,ix){const no=String(ix+1).padStart(2,'0');
  });
  if(m.on!==undefined&&m.id!=='air')ft.unshift(`<button class="sw" data-on="${m.id}" aria-pressed="false"><i></i>RUN</button>`);
  const kc=kn.length>1?2:1;
- return `<section class="mod" id="m-${m.id}" style="--mc:${MC[m.id]}"><header><h2><span class="no">${no}</span>${m.n}</h2><i class="led"></i></header><div class="body">${ds.length?`<div class="disps">${ds.join('')}</div>`:''}${VZ[m.id]?`<canvas class="vz" id="vz-${m.id}" width="328" height="${VZ[m.id]}" aria-hidden="true"></canvas>`:''}${kn.length?`<div class="kns" style="--kc:${kc}">${kn.join('')}</div>`:''}${fd.length?`<div class="fds">${fd.join('')}</div>`:''}${ft.length?`<div class="ft">${ft.join('')}</div>`:''}</div></section>`;
+ const wv=WV[m.id]?`<div class="wv" role="radiogroup" aria-label="${m.n} wave">${WAVES.map(w=>`<button class="circ${WV[m.id]===w?' on':''}" data-wv="${m.id}" data-w="${w}" role="radio" aria-checked="${WV[m.id]===w}" aria-label="${w==='sawtooth'?'saw':w}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WICO[w]}"/></svg></button>`).join('')}</div>`:'';
+ return `<section class="mod" id="m-${m.id}" style="--mc:${MC[m.id]}"><header><h2><span class="no">${no}</span>${m.n}</h2><i class="led"></i></header><div class="body">${ds.length?`<div class="disps">${ds.join('')}</div>`:''}${VZ[m.id]?`<canvas class="vz" id="vz-${m.id}" width="328" height="${VZ[m.id]}" aria-hidden="true"></canvas>`:''}${kn.length?`<div class="kns" style="--kc:${kc}">${kn.join('')}</div>`:''}${wv}${m.id==='air'&&ft.length?`<div class="ft ftop">${ft.join('')}</div>`:''}${fd.length?`<div class="fds">${fd.join('')}</div>`:''}${m.id==='air'?`<div class="ft ftph" aria-hidden="true"><button class="sw" tabindex="-1" disabled><i></i>RUN</button></div>`:ft.length?`<div class="ft">${ft.join('')}</div>`:''}</div></section>`;
 }
 let ctl2=[],mrefs=[],rrefs=[];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wv]');if(!b)return;const id=b.dataset.wv;WV[id]=b.dataset.w;
+ document.querySelectorAll(`[data-wv="${id}"]`).forEach(x=>{const on=x.dataset.w===WV[id];x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});applyWave(id);saveSoon()});
 function render(){
  hdr();
  $('#rack').innerHTML=MODS.map((m,i)=>modHTML(m,i)).join('');
