@@ -49,10 +49,36 @@ button:active{background:var(--edge)}
 #viz{position:absolute;inset:0;width:100%;height:100%}
 #ps{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:calc(var(--fs,12px)*1.15);letter-spacing:.3em;background:var(--paper);padding:calc(var(--u)*6) calc(var(--u)*12);border:var(--hair);white-space:nowrap}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="deboss" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+ <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.8 0 -1.8 0 0"/><feComposite in2="SourceAlpha" operator="in" result="mask"/>
+ <feComposite in="SourceGraphic" in2="mask" operator="in" result="org"/>
+ <!-- two bulbs behind the window at ten and two o'clock; it falls darker toward the bottom -->
+ <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient%20id='a'%20cx='.27'%20cy='.16'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23FFE9AE'%20stop-opacity='.95'/%3E%3Cstop%20offset='.45'%20stop-color='%23FFD27A'%20stop-opacity='.45'/%3E%3Cstop%20offset='1'%20stop-color='%23FFC060'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient%20id='b'%20cx='.73'%20cy='.16'%20r='.5'%3E%3Cstop%20offset='0'%20stop-color='%23FFE9AE'%20stop-opacity='.95'/%3E%3Cstop%20offset='.45'%20stop-color='%23FFD27A'%20stop-opacity='.45'/%3E%3Cstop%20offset='1'%20stop-color='%23FFC060'%20stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23a%29'/%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23b%29'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="bulbs"/>
+ <feComposite in="bulbs" in2="mask" operator="in" result="lamp"/>
+ <feImage href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='d'%20x1='0'%20y1='0'%20x2='0'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23B8561A'%20stop-opacity='0'/%3E%3Cstop%20offset='.45'%20stop-color='%23B8561A'%20stop-opacity='.12'/%3E%3Cstop%20offset='1'%20stop-color='%23A0460F'%20stop-opacity='.55'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='100'%20height='100'%20fill='url%28%23d%29'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="fall"/>
+ <feComposite in="fall" in2="mask" operator="in" result="low"/>
+ <feGaussianBlur in="mask" stdDeviation="5" result="deep"/>
+ <feComponentTransfer in="deep" result="far"><feFuncA type="table" tableValues="1 .3 0 0"/></feComponentTransfer>
+ <feFlood flood-color="#D9711E" flood-opacity=".35"/><feComposite in2="far" operator="in"/><feComposite in2="mask" operator="in" result="edge"/>
+ <feMerge result="lit"><feMergeNode in="org"/><feMergeNode in="low"/><feMergeNode in="edge"/><feMergeNode in="lamp"/></feMerge>
+ <!-- a bevel down into the hole: the far wall catches light, the near wall falls dark -->
+ <feComponentTransfer in="mask" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+ <feGaussianBlur in="inv" stdDeviation="1.6" result="hgt"/>
+ <feDiffuseLighting in="hgt" surfaceScale="3.2" diffuseConstant="1" lighting-color="#fff" result="lt"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting>
+ <feComposite in="lit" in2="lt" operator="arithmetic" k1="1.29" k2="0" k3="0" k4="0" result="bev"/>
+ <feComposite in="bev" in2="mask" operator="in" result="win"/>
+ <feOffset in="mask" dx="1" dy="1" result="mo"/><feComposite in="mo" in2="mask" operator="out" result="rim0"/><feFlood flood-color="#fff" flood-opacity=".9"/><feComposite in2="rim0" operator="in" result="rim"/>
+ <feMerge><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/><feMergeNode in="win"/></feMerge></filter>
+ <filter id="wellIn" x="-10%" y="-10%" width="120%" height="120%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feGaussianBlur in="inv" stdDeviation="1.2"/><feOffset dx="1.1" dy="1.5" result="o"/><feFlood flood-color="#3C3428" flood-opacity=".3"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="sh"/>
+  <feOffset in="SourceAlpha" dx=".9" dy=".9" result="m1"/><feComposite in="m1" in2="SourceAlpha" operator="out" result="lip0"/><feFlood flood-color="#fff" flood-opacity=".95"/><feComposite in2="lip0" operator="in" result="lip"/>
+  <feMerge><feMergeNode in="lip"/><feMergeNode in="SourceGraphic"/><feMergeNode in="sh"/></feMerge></filter>
+ <filter id="faceLift" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="1" dy="1.4" stdDeviation="1" flood-color="#3C3428" flood-opacity=".26"/></filter>
+ <filter id="faceLow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx=".4" dy=".5" stdDeviation=".4" flood-color="#3C3428" flood-opacity=".26"/></filter>
+</svg>
 <header class="top">
   <h1>lull</h1>
   <span class="sp"></span>
-  <div class="bt"><button id="bDream" class="cloudb" aria-label="New dream"><svg viewBox="0 0 96 56" aria-hidden="true"><path d="M22 48A12.5 12.5 0 0 1 20 23.5A15 15 0 0 1 46 13A17 17 0 0 1 77 22A13 13 0 0 1 76 48Z"/></svg><span>new</span></button><button id="bFrz" class="circ" aria-label="Freeze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M3.6 11 7 12l-1 3.4M20.4 13 17 12l1-3.4M6 8.6 7 12M18 15.4 17 12"/></svg></button><button id="bGo" class="circ" aria-label="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic"/></svg></button></div>
+  <div class="bt"><button id="bDream" class="cloudb" aria-label="New dream"><svg viewBox="0 0 96 56" aria-hidden="true"><path class="well" d="M22 48A12.5 12.5 0 0 1 20 23.5A15 15 0 0 1 46 13A17 17 0 0 1 77 22A13 13 0 0 1 76 48Z"/><path class="face" d="M22 48A12.5 12.5 0 0 1 20 23.5A15 15 0 0 1 46 13A17 17 0 0 1 77 22A13 13 0 0 1 76 48Z"/></svg><span>new</span></button><button id="bFrz" class="circ" aria-label="Freeze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M3.6 11 7 12l-1 3.4M20.4 13 17 12l1-3.4M6 8.6 7 12M18 15.4 17 12"/></svg></button><button id="bGo" class="circ" aria-label="Start"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic"/></svg></button></div>
 </header>
 <div class="sky" id="sky"><canvas id="viz"></canvas><div id="ps" class="blink">PRESS START</div></div>
 
@@ -70,12 +96,12 @@ button:active{background:var(--edge)}
 .body{display:flex;flex-direction:column;gap:calc(var(--u)*8);width:var(--cw);margin:0 auto;flex:1}
 .vz{width:100%;height:auto;display:block}
 .fds{display:flex;flex-direction:column;gap:calc(var(--u)*7);margin-top:auto}
-.kns{display:grid;grid-template-columns:repeat(var(--kc,2),calc(var(--u)*29));justify-content:space-between;gap:calc(var(--u)*6) 0}
+.kns{display:grid;grid-template-columns:repeat(var(--kc,2),calc(var(--u)*33));justify-content:space-between;gap:calc(var(--u)*6) 0}
 .kns[style*="--kc:1"]{justify-content:center}
 .kns>.kn:last-child:nth-child(odd):not(:first-child){grid-column:1/-1;justify-self:center}
 .kn,.fd{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3);cursor:ns-resize;touch-action:none}
-.kn canvas{width:calc(var(--u)*29);height:calc(var(--u)*29)}
-.kn{width:calc(var(--u)*29)}
+.kn canvas{width:calc(var(--u)*33);height:calc(var(--u)*33)}
+.kn{width:calc(var(--u)*33)}
 .fd{width:100%;cursor:ew-resize;align-items:stretch}
 .fl{display:flex;justify-content:space-between;font-size:.92em}
 .fl em{font-style:normal}
@@ -136,6 +162,75 @@ button:active{background:var(--edge)}
 .sw i::after{left:2px;top:2px;bottom:2px;margin:0;height:auto;width:calc(50% - 3px);border:0;border-radius:2px;background:var(--dimdot,#BDBAB4);transition:left .15s,background .15s}
 .sw[aria-pressed=true] i{background:var(--tang)}
 .sw[aria-pressed=true] i::after{left:calc(50% + 1px);background:var(--ink);border:0}
+
+/* ===== Relief: paper-cut miniature, light from the top left ===== */
+:root{--paper:#E8E7E3;--card:#EFEEEA;--edge:transparent;--lift:1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(60,52,40,.05) inset,1px 2px 2px rgba(60,52,40,.10),5px 9px 14px -6px rgba(60,52,40,.26),16px 26px 38px -20px rgba(60,52,40,.30);--sink:2px 2px 4px rgba(60,52,40,.26) inset,-1px -1px 0 rgba(255,255,255,.85) inset}
+html,body{background:var(--paper)}
+body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .26 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(160deg,#F1F0EC,#E3E2DD);background-size:240px 240px,100% 100%;background-attachment:scroll,fixed}
+:root{--tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .26 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.mod::after,.top::after,.circ::before,#ps::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--tooth);background-size:240px 240px;opacity:.5;z-index:3}
+.top{position:sticky}
+.circ::before{border-radius:50%}
+.case{background:transparent}
+.top{background:rgba(232,231,227,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:0;box-shadow:0 1px 0 rgba(255,255,255,.9),0 8px 18px -12px rgba(60,52,40,.35)}
+.mod{background:var(--card);border:0;border-radius:0;box-shadow:var(--lift)}
+.mod>header{border-bottom:1px solid rgba(60,52,40,.10);box-shadow:0 1px 0 rgba(255,255,255,.9)}
+.led{border:0;box-shadow:var(--sink);background:#E3E2DD}
+.circ{background:var(--card)!important;box-shadow:var(--lift)}
+.circ::after{border:0}
+.circ.on{box-shadow:var(--sink)}
+.circ.on::before{background:none}
+.circ.on svg{stroke:var(--ink)}
+#bGo::before{border:0}
+#bGo.on{background:var(--tang)!important;box-shadow:2px 2px 5px rgba(120,70,0,.45) inset,-1px -1px 0 rgba(255,255,255,.5) inset}
+#bGo.on::before{display:none}
+#bGo.on svg{fill:var(--ink)}
+.cloudb svg{stroke:none;fill:var(--card)!important;filter:drop-shadow(1px 1px 0 rgba(255,255,255,.9)) drop-shadow(4px 7px 6px rgba(60,52,40,.28))}
+.cloudb:active svg{filter:drop-shadow(1px 2px 2px rgba(60,52,40,.3))}
+.sky{margin:calc(var(--u)*10) calc(var(--u)*12) 0;border:0;border-radius:0;overflow:hidden;box-shadow:0 10px 22px rgba(0,0,0,.65) inset,0 2px 3px rgba(0,0,0,.6) inset,0 -1px 0 rgba(255,255,255,.08) inset,1px 1px 0 rgba(255,255,255,.95),-1px -1px 0 rgba(60,52,40,.12)}
+#viz{mix-blend-mode:normal}
+.sky::after{content:"";position:absolute;inset:0;border-radius:0;pointer-events:none;box-shadow:0 12px 26px rgba(0,0,0,.55) inset,8px 0 18px -10px rgba(0,0,0,.5) inset}
+#ps{background:var(--card);border:0;border-radius:0;box-shadow:var(--lift)}
+.sw i{border:0!important;border-radius:0!important;background:#E1E0DB!important;box-shadow:var(--sink)}
+.sw i::after{border-radius:0!important;background:var(--card)!important;box-shadow:1px 1px 0 rgba(255,255,255,.9) inset,1px 2px 3px rgba(60,52,40,.35)}
+.sw[aria-pressed=true] i{background:var(--tang)!important;box-shadow:2px 2px 4px rgba(120,70,0,.45) inset,-1px -1px 0 rgba(255,255,255,.5) inset}
+.sw[aria-pressed=true] i::after{background:var(--card)!important}
+.kn.drag span,.fd.drag span{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.vz{filter:url(#deboss)}
+
+
+/* ===== Buttons sit in holes cut through the panel ===== */
+.circ{background:#E0DED9!important;box-shadow:1px 1.5px 2.5px rgba(60,52,40,.28) inset,0 0 0 .5px rgba(60,52,40,.12) inset,1px 1px 0 rgba(255,255,255,.9)!important;isolation:isolate;overflow:visible}
+.circ::before{content:""!important;display:block!important;position:absolute;inset:2px!important;border-radius:50%;border:0!important;transform:none!important;z-index:-1!important;opacity:1!important;
+ background:var(--tooth),radial-gradient(circle at 35% 30%,#F8F7F4,#EEECE8 70%,#E6E4DF)!important;background-size:240px 240px,100% 100%!important;
+ box-shadow:1px 1px 0 rgba(255,255,255,.9) inset,-1px -1px 0 rgba(60,52,40,.06) inset,1px 1.5px 1.6px rgba(40,32,20,.26),.4px .6px .5px rgba(40,32,20,.24)!important;transition:box-shadow .08s,transform .08s}
+.circ::after{display:none!important}
+.circ svg{width:58%!important;height:58%!important}
+.circ:active::before,.circ.on::before{transform:scale(.98)!important;box-shadow:1px 1px 0 rgba(255,255,255,.7) inset,-1px -1px 0 rgba(60,52,40,.06) inset,.4px .6px .6px rgba(40,32,20,.28)!important}
+.circ:active svg,.circ.on svg{transform:translate(.4px,.6px)}
+/* orange is always pressed in: the lit button's face is sunk, with its own inner shadow */
+#bGo.on{background:#E0DED9!important}
+#bGo.on::before{background:var(--tang)!important;box-shadow:1.5px 2px 3px rgba(120,70,0,.4) inset,-1px -1px 0 rgba(255,255,255,.4) inset,.4px .6px .6px rgba(40,32,20,.28)!important;transform:scale(.98)!important}
+#bGo.on svg{fill:var(--ink)}
+.cloudb svg{filter:none!important;overflow:visible}
+.cloudb .well{fill:#E0DED9!important;stroke:#E0DED9;stroke-width:4.5px;stroke-linejoin:round;vector-effect:none;filter:url(#wellIn)}
+.cloudb .face{fill:#F1F0EC!important;stroke:none;filter:url(#faceLift);transform-origin:50% 50%;transform:scale(.985);transition:transform .08s}
+.cloudb:active .face{filter:url(#faceLow);transform:scale(.95) translate(.4px,.6px)}
+.cloudb:active svg{fill:none}
+
+/* ===== Orange is lit from behind, like an old dial window: hot spots inside, a bevel down into it ===== */
+:root{--lamp:radial-gradient(ellipse 50% 70% at 27% 16%,rgba(255,233,174,.9),rgba(255,210,122,0) 75%),radial-gradient(ellipse 50% 70% at 73% 16%,rgba(255,233,174,.9),rgba(255,210,122,0) 75%),linear-gradient(180deg,#FFB13F 30%,#E8832A 80%,#C9621A 100%);
+ --bevel:2px 2px 0 rgba(110,50,0,.32) inset,1px 1px 3px rgba(110,50,0,.4) inset,-1.5px -1.5px 0 rgba(255,236,190,.6) inset}
+.sw[aria-pressed=true] i{background:var(--tang)!important;box-shadow:2px 2px 4px rgba(120,70,0,.45) inset,-1px -1px 0 rgba(255,255,255,.5) inset!important}
+.led.hit,.led.glim{background:radial-gradient(circle at 50% 22%,#FFE9B0,#FFB13F 50%,#D06A1A)!important;box-shadow:1.2px 1.2px 0 rgba(110,50,0,.35) inset,-1px -1px 0 rgba(255,236,190,.6) inset,1px 1px 0 rgba(255,255,255,.9)!important}
+.led.glim{background:radial-gradient(circle at 50% 22%,#F5D9A0,#E8B56A 50%,#C98A4A)!important}
+#bGo.on::before{background:var(--lamp)!important;box-shadow:var(--bevel),.4px .6px .6px rgba(40,32,20,.28)!important}
+
+.mod .led{transform:translate(-9px,2px)!important}
+/* ===== Modules are panels seated in a frame: a seam all round, screwed in at the corners ===== */
+.rack{gap:5px!important;padding:5px;align-items:stretch}
+.mod{box-shadow:0 0 0 1px rgba(60,52,40,.26),0 0 0 2px rgba(60,52,40,.06),1px 1px 0 2px rgba(255,255,255,.6),1px 1px 0 rgba(255,255,255,.95) inset,-1px -1px 0 rgba(60,52,40,.07) inset!important;
+ background-color:var(--card)!important;background-image:linear-gradient(var(--s1,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s2,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s3,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px),linear-gradient(var(--s4,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px);background-size:5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px;background-position:left 5.5px top 5.5px,left 3px top 3px,right 5.5px top 5.5px,right 3px top 3px,left 5.5px bottom 5.5px,left 3px bottom 3px,right 5.5px bottom 5.5px,right 3px bottom 3px;background-repeat:no-repeat}
 </style>
 <div class="case" id="case"><main class="rack" id="rack"></main></div>
 
@@ -467,27 +562,50 @@ function render(){
  ctl2=$$('.kn[data-m],.fd,.disp,.sw[data-q]').map(el=>{const q=M[el.dataset.m].ps[+el.dataset.q],c=el.querySelector('canvas');return{el,q,c,col:MC[el.dataset.m],em:el.querySelector('em'),x:c&&c.getContext('2d'),k:el.classList.contains('kn')?'k':el.classList.contains('fd')?'f':el.classList.contains('disp')?'d':'s',l:el.querySelector('.lcd'),sp:el.querySelector('span'),last:''}});
  rrefs=RT.map((r,j)=>{const el=$('#rt'+j);return{el,q:r,col:MC[DST[j][1]],x:el.querySelector('canvas').getContext('2d'),l:el.querySelector('.lcd'),last:''}});
  mrefs=MODS.map(m=>({m,el:$('#m-'+m.id),led:$('#m-'+m.id+' .led'),on:$('#m-'+m.id+' [data-on]')}));
+ $$('.mod').forEach(el=>{for(let k=1;k<=4;k++)el.style.setProperty('--s'+k,Math.round(Math.random()*180)+'deg')});
 }
 function fmt(q){return q.t==='r'||q.t===undefined?String(Math.round(q.v*99)).padStart(2,'0'):q.t==='n'?q.v:q.t==='c'?q.o[q.v]:q.v?'ON':'OFF'}
 
+const SH='rgba(60,52,40,',LITE='rgba(255,255,255,.95)';
+function slitLine(x,x1,y1,x2,y2,w,fill){x.lineCap='butt';
+ x.lineWidth=w;x.strokeStyle='rgba(255,255,255,.95)';x.beginPath();x.moveTo(x1+.9,y1+.9);x.lineTo(x2+.9,y2+.9);x.stroke();
+ x.strokeStyle=fill;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+ x.lineWidth=w*.45;x.strokeStyle='rgba(40,30,15,.35)';x.beginPath();x.moveTo(x1-w*.22,y1-w*.22);x.lineTo(x2-w*.22,y2-w*.22);x.stroke()}
+function slitRect(x,x0,y0,w,h,fill){
+ x.fillStyle='rgba(255,255,255,.95)';x.fillRect(x0+1,y0+1,w,h);
+ x.fillStyle=fill;x.fillRect(x0,y0,w,h);
+ x.fillStyle='rgba(40,30,15,.38)';x.fillRect(x0,y0,w,1.6);x.fillRect(x0,y0,1.1,h)}
+const SLIT_ON='#1E1B17',SLIT_OFF='rgba(60,52,40,.17)';
 function drawKnob(x,q,col){
  const S=104,c=S/2,A=e=>(-225+e*270)*Math.PI/180,N=30,v=q.v,e=Math.min(1,q.e);
- x.clearRect(0,0,S,S);x.lineCap='butt';
- for(let i=0;i<=N;i++){const f=i/N,a=A(f),maj=i%5===0,r0=maj?39:41.5,r1=maj?50:47.5;
-  const mod=e>v+.01?(f>v+.001&&f<=e+.001):(e<v-.01&&f<v-.001&&f>=e-.001);
-  x.strokeStyle=mod?col:(f<=v+.001?INK:DIM);x.globalAlpha=mod||f<=v+.001?1:.55;x.lineWidth=maj?2.4:1.6;
-  x.beginPath();x.moveTo(c+Math.cos(a)*r0,c+Math.sin(a)*r0);x.lineTo(c+Math.cos(a)*r1,c+Math.sin(a)*r1);x.stroke()}
- x.globalAlpha=1;x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(c,c,32,0,6.2832);x.stroke();
- x.setLineDash([2,5]);x.lineWidth=1.4;x.globalAlpha=.6;x.beginPath();x.arc(c,c,19,0,6.2832);x.stroke();x.setLineDash([]);x.globalAlpha=1;
- const a=A(v);x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(c+Math.cos(a)*9,c+Math.sin(a)*9);x.lineTo(c+Math.cos(a)*28,c+Math.sin(a)*28);x.stroke();
- x.fillStyle=INK;x.beginPath();x.arc(c,c,3.5,0,6.2832);x.fill();
+ x.clearRect(0,0,S,S);x.save();x.translate(c,c);x.scale(.9,.9);x.translate(-c,-c);
+ // ticks are slits cut around the knob: open (dark) up to the value, shallow beyond it
+ for(let i=0;i<=N;i++){const f=i/N,a=A(f),maj=i%5===0,r0=maj?40:43,r1=maj?51:49,ca=Math.cos(a),sa=Math.sin(a);
+  const mod=e>v+.01?(f>v+.001&&f<=e+.001):(e<v-.01&&f<v-.001&&f>=e-.001),on=f<=v+.001;
+  slitLine(x,c+ca*r0,c+sa*r0,c+ca*r1,c+sa*r1,maj?2.6:2,mod?col:on?SLIT_ON:SLIT_OFF)}
+ // a tall knurled knob seen straight down: the height shows only in its long shadow
+ const a=A(v),ca=Math.cos(a),sa=Math.sin(a),LA=-Math.PI*.75,RO=31,RI=23.5;
+ const P=new Path2D();P.arc(c,c,RO,0,6.2832);
+ x.save();x.fillStyle='#EFEEEA';
+ x.shadowColor='rgba(60,52,40,.30)';x.shadowBlur=15;x.shadowOffsetX=8.5;x.shadowOffsetY=12;x.fill(P);
+ x.shadowColor='rgba(60,52,40,.22)';x.shadowBlur=5;x.shadowOffsetX=3;x.shadowOffsetY=4.2;x.fill(P);
+ x.shadowColor='rgba(60,52,40,.32)';x.shadowBlur=1.6;x.shadowOffsetX=.7;x.shadowOffsetY=1;x.fill(P);x.restore();
+ // coin edge: fine ridges that turn with the knob, each lit by where it faces
+ for(let k=0;k<64;k++){const f=a+k/64*6.2832,s2=Math.round(218+Math.cos(f+.02-LA)*34);
+  x.strokeStyle='rgb('+s2+','+(s2-2)+','+(s2-7)+')';x.lineWidth=1.5;x.beginPath();x.moveTo(c+Math.cos(f)*RI,c+Math.sin(f)*RI);x.lineTo(c+Math.cos(f)*RO,c+Math.sin(f)*RO);x.stroke()}
+ // flat top with a crisp rim
+ x.fillStyle='#F2F1ED';x.beginPath();x.arc(c,c,RI,0,6.2832);x.fill();
+ x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.95)';x.beginPath();x.arc(c,c,RI-.5,Math.PI*.9,Math.PI*1.85);x.stroke();
+ x.strokeStyle='rgba(60,52,40,.2)';x.beginPath();x.arc(c,c,RI-.4,-Math.PI*.15,Math.PI*.8);x.stroke();
+ slitLine(x,c+ca*6,c+sa*6,c+ca*(RI-2),c+sa*(RI-2),3,SLIT_ON);
+ x.restore();
 }
 function drawFader(x,q,col){
- const Wd=328,Hd=88,n=28,x0=10,x1=Wd-10,cy=Hd/2,v=q.v,e=Math.min(1,q.e);
+ const Wd=328,Hd=88,n=28,x0=12,x1=Wd-14,cy=Hd/2,h=30,v=q.v,e=Math.min(1,q.e);
  x.clearRect(0,0,Wd,Hd);
- for(let i=0;i<n;i++){const f=i/(n-1),xx=x0+f*(x1-x0);
+ for(let i=0;i<n;i++){const f=i/(n-1),xx=Math.round(x0+f*(x1-x0));
   const on=f<=v+.001,mod=e>v+.01?(f>v+.001&&f<=e+.001):(e<v-.01&&on&&f>=e-.001);
-  x.fillStyle=mod?col:on?INK:DIMDOT;x.fillRect(Math.round(xx-2.2),cy-15,4.4,30)}
+  slitRect(x,xx-2.4,cy-h/2,4.8,h,mod?col:on?SLIT_ON:SLIT_OFF)}
 }
 
 /* dot-matrix: font + sky sampling */
@@ -496,9 +614,16 @@ const DMF={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['0
 'A':['01110','10001','10001','11111','10001','10001','10001'],'B':['11110','10001','10001','11110','10001','10001','11110'],'C':['01110','10001','10000','10000','10000','10001','01110'],'D':['11100','10010','10001','10001','10001','10010','11100'],'E':['11111','10000','10000','11110','10000','10000','11111'],'F':['11111','10000','10000','11110','10000','10000','10000'],'G':['01110','10001','10000','10111','10001','10001','01111'],' ':['000','000','000','000','000','000','000']};
 const dmG=ch=>DMF[ch]||DMF[ch.toUpperCase()]||DMF[' '];
 function dmWidth(str,p){let w=0;for(const ch of str)w+=(dmG(ch)[0].length+1)*p;return w-p}
-function dmDraw(x,str,x0,y0,p,r,on,off){let cx0=x0;
- x.fillStyle=on;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='1'){const px=cx0+i*p+r,py=y0+j*p+r;x.moveTo(px+r,py);x.arc(px,py,r,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill();
- if(off){cx0=x0;x.fillStyle=off;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='0'){const px=cx0+i*p+r,py=y0+j*p+r,rr=r*.42;x.moveTo(px+rr,py);x.arc(px,py,rr,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill()}
+function dmDraw(x,str,x0,y0,p,r,on,off){
+ const pts=(want,rr)=>{const P=new Path2D();let cx0=x0;for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if((row[i]==='1')===want){const px=cx0+i*p+r,py=y0+j*p+r;P.moveTo(px+rr,py);P.arc(px,py,rr,0,6.2832)}});cx0+=(g[0].length+1)*p}return P};
+ const relief=on===INK;
+ if(off){const P=pts(false,r*.42);
+  if(relief){x.save();x.translate(r*.14,r*.14);x.fillStyle='rgba(255,255,255,.95)';x.fill(P);x.restore();x.fillStyle='rgba(60,52,40,.24)';x.fill(P)}else{x.fillStyle=off;x.fill(P)}}
+ const P=pts(true,r);
+ if(relief){// raised beads, like braille: a cast shadow, then a catch of light on the top left
+  x.save();x.shadowColor='rgba(60,52,40,.5)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.32;x.shadowOffsetY=r*.45;x.fillStyle=INK;x.fill(P);x.restore();
+  const H=pts(true,r*.36);x.save();x.translate(-r*.3,-r*.3);x.fillStyle='rgba(255,255,255,.28)';x.fill(H);x.restore()}
+ else{x.fillStyle=on;x.fill(P)}
 }
 const MK=document.createElement('canvas'),mkx=MK.getContext('2d');let mkPat=null,mkKey='';
 function dotify(){
@@ -518,7 +643,7 @@ let vzA=0,vzP=0,vzS=0,vzD=0,subNote=-1,bellHits=[];
 function drawViz(dt){
  const pv=$('#vz-pads');if(pv){const x=pv.getContext('2d'),W=328,H=260,c=W/2,cy=H/2,r=100;x.clearRect(0,0,W,H);
   const tgt=chord?(-Math.PI/2+chord.d*6.2832/7):-Math.PI/2+2.2;let d=tgt-vzA;d=Math.atan2(Math.sin(d),Math.cos(d));vzA+=d*Math.min(1,dt*2.5);
-  x.fillStyle=PERI;x.globalAlpha=aud('pads')?.8+.2*env.chord:.4;x.beginPath();x.arc(c,cy,r,0,6.2832);x.fill();x.globalAlpha=1;
+  x.fillStyle=PERI;x.beginPath();x.arc(c,cy,r,0,6.2832);x.fill();
   x.strokeStyle=INK;x.lineWidth=2;x.beginPath();x.arc(c,cy,r,0,6.2832);x.stroke();
   for(let k=0;k<7;k++){const a=-Math.PI/2+k*6.2832/7;x.lineWidth=k===(chord?chord.d:-1)?3:1.5;x.beginPath();x.moveTo(c+Math.cos(a)*(r+6),cy+Math.sin(a)*(r+6));x.lineTo(c+Math.cos(a)*(r+16),cy+Math.sin(a)*(r+16));x.stroke()}
   {const tx=c+Math.cos(vzA)*(r-32),ty=cy+Math.sin(vzA)*(r-32),R=24;x.strokeStyle=INK;x.lineWidth=3;x.lineJoin='round';x.beginPath();for(let k=0;k<3;k++){const a=vzA+k*2.0944;k?x.lineTo(tx+Math.cos(a)*R,ty+Math.sin(a)*R):x.moveTo(tx+Math.cos(a)*R,ty+Math.sin(a)*R)}x.closePath();x.stroke()}}
@@ -587,7 +712,7 @@ function update(){
   if(on){on.setAttribute('aria-pressed',!!m.on);el.classList.toggle('rest',!!m.rest);el.classList.toggle('off',!m.on)}
   let a;
   if(m.id==='core')a=playing?M.core.act:0;else if(m.id==='patch')a=RT.reduce((s,r)=>Math.max(s,r.e),0);else if(m.id==='cloud')a=aud('cloud')&&playing?E('cloud','dens')*Math.random():0;else if(m.id==='space')a=playing?env.bell:0;else a=aud(m.id)&&playing?m.act:0;
-  const lc=MC[m.id];led.style.background=a>.6?lc:a>.25?lc+'8c':'transparent';
+  led.classList.toggle('hit',a>.6);led.classList.toggle('glim',a>.25&&a<=.6);
  });
  $('#bFrz').classList.toggle('on',!!(M.cloud.P.frz.v||autoFrz>0));
 }
@@ -621,7 +746,7 @@ rack.addEventListener('click',e=>{
 });
 const frz=()=>{const q=M.cloud.P.frz;if(autoFrz>0&&!q.v){autoFrz=0}else q.v=q.v?0:1};
 const nd=()=>{dream();render()};
-$('#bGo').onclick=start;$('#sky').onclick=()=>{if(!playing)start()};
+$('#bGo').onclick=start;$('#sky').onclick=start;
 $('#bFrz').onclick=frz;$('#bDream').onclick=nd;
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;
