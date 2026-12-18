@@ -188,6 +188,14 @@ canvas.dm{overflow:visible}
 .vz{background:transparent}
 .meter.drag .row span:first-child{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 
+
+/* ===== Key panel: a round plate for the wheel, a strip for mode and scale, cut as one piece ===== */
+.panel:has(.keyp){padding-top:calc(var(--u)*10)!important;padding-bottom:calc(var(--u)*10)!important}
+.keybg{position:absolute;inset:0;pointer-events:none;z-index:0;filter:drop-shadow(1px 0 0 rgba(60,52,40,.24)) drop-shadow(-1px 0 0 rgba(60,52,40,.24)) drop-shadow(0 1px 0 rgba(60,52,40,.24)) drop-shadow(0 -1px 0 rgba(60,52,40,.24)) drop-shadow(1px 1px 0 rgba(255,255,255,.75))}
+.keybg>i{position:absolute;display:block;background-color:var(--card);background-image:var(--tooth);background-size:240px 240px}
+.keybg>.kc{border-radius:50%}
+.keybg>b{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;background:linear-gradient(var(--sa,45deg),transparent 44%,rgba(60,52,40,.36) 44% 56%,transparent 56%) center/5px 5px no-repeat,radial-gradient(circle at 42% 38%,#FBFAF7 0,#E4E1DB 2.2px,#CBC7BF 3.3px,rgba(60,52,40,.28) 3.8px,rgba(255,255,255,.75) 4.4px,transparent 4.9px) center/10px 10px no-repeat}
+.keyp{position:relative;z-index:1}
 /* ===== Osc rows: one line, as short as it can be ===== */
 .oscrow{padding:calc(var(--u)*8) calc(var(--u)*12) calc(var(--u)*7)!important;--ch:calc(var(--u)*30)}
 .oscrow>header{display:none!important}
@@ -715,7 +723,19 @@ const lfoRow=div($('#wrap'),'cols c3');for(let i=0;i<3;i++)buildLfo(i,lfoRow);
 const fxRow=div($('#wrap'),'cols c2');buildFx(fxRow);
 buildMaster();
 document.querySelectorAll('.panel').forEach(p=>{for(let k=1;k<=4;k++)p.style.setProperty('--s'+k,Math.round(Math.random()*180)+'deg')});
-onKeyChange();requestAnimationFrame(frame);
+onKeyChange();
+// key panel outline: a disc round the wheel joined to a strip that holds mode and scale
+{const kp=document.querySelector('.panel:has(.keyp)'),bg=document.createElement('div');bg.className='keybg';bg.innerHTML='<i class="kc"></i><i class="kr"></i><b></b><b></b><b></b><b></b>';kp.prepend(bg);
+ bg.querySelectorAll('b').forEach(e=>e.style.setProperty('--sa',Math.round(Math.random()*180)+'deg'));
+ const kc=bg.querySelector('.kc'),kr=bg.querySelector('.kr'),sc=[...bg.querySelectorAll('b')],put=(e,l,t,w,h)=>{e.style.left=l+'px';e.style.top=t+'px';if(w!=null){e.style.width=w+'px';e.style.height=h+'px'}};
+ window.layoutKeyBg=()=>{const P=kp.getBoundingClientRect(),C=document.getElementById('cof').getBoundingClientRect(),R=kp.querySelector('.keyp>:nth-child(2)').getBoundingClientRect();if(!C.width)return;
+  const stacked=R.top>C.bottom-10,pad=28;
+  if(stacked){kc.style.display='none';put(kr,0,0,P.width,P.height);sc.forEach((e,k)=>put(e,k%2?P.width-9:9,k<2?9:P.height-9));return}
+  kc.style.display='';const cx=C.left+C.width/2-P.left,cy=C.top+C.height/2-P.top,rad=C.width/2*.95;put(kc,cx-rad,cy-rad,rad*2,rad*2);
+  const top=Math.max(cy-rad*.72,R.top-P.top-pad),bot=Math.min(cy+rad*.72,R.bottom-P.top+pad),right=P.width;put(kr,cx,top,right-cx,bot-top);
+  const ex=cx+Math.sqrt(Math.max(0,rad*rad-(cy-top)*(cy-top)))+14;put(sc[0],ex,top+14);put(sc[1],right-14,top+14);put(sc[2],ex,bot-14);put(sc[3],right-14,bot-14)};
+ layoutKeyBg();requestAnimationFrame(layoutKeyBg);new ResizeObserver(()=>layoutKeyBg()).observe(kp)}
+requestAnimationFrame(frame);
 
 </script>
 </body>
