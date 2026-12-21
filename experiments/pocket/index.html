@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;400&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400&display=swap" rel="stylesheet">
 <title>Pocket</title>
 <meta name="claude:search" content="Pocket is a touch-first virtual drummer, like a GarageBand Drummer you can jam with. Pick a genre and a vibe preset or drag an XY pad, sequence song sections, and play live with fill, hold, drop and energy controls. Light hairline interface in navy and pastel with big tiles, sampled acoustic and lofi kits.">
+<script>(function(){const ok=['botanical', 'carbon', 'dolch', '9009'],q=new URLSearchParams(location.search).get('cw');let c=q&&ok.includes(q)?q:null;try{if(c)localStorage.setItem('pocket-cw',c);else c=localStorage.getItem('pocket-cw')}catch(e){}document.documentElement.dataset.cw=ok.includes(c)?c:'9009';let g=new URLSearchParams(location.search).get('gs');try{if(g==='knob'||g==='label')localStorage.setItem('pocket-gs',g);else g=localStorage.getItem('pocket-gs')}catch(e){}document.documentElement.dataset.gs='knob'})();</script>
 <style>
 :root{--bg:#14110e;--panel:#1d1915;--panel2:#28221c;--line:#3b322a;--ink:#f1e7d6;--dim:#9b8f7e;--acc:#ff8a3d;--acc2:#ffd27a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -488,6 +489,103 @@ button,button::before,button::after{transition:none!important}
 /* the presets key fits in the rim */
 #app #flipBack{right:6px!important;bottom:5px!important;height:20px!important;padding:0 10px!important;font-size:10px!important;letter-spacing:.2em!important}
 #app #flipBack::after{content:none!important}
+
+/* ===== Colourways: dark panels, light keys ===== */
+html[data-cw="botanical"]{--frame:#1B231E;--frame2:#222C25;--pnl:#2C3830;--well:#222B25;--well2:#26312A;--key1:#EEEADF;--key2:#E3DECF;--keyside:#B4AE9C;--keydn:#DAD4C3;--legend:#1F2820;--legdim:#5B655B;--label:#DCE2D7;--dimc:#8D998F;--cwhot:#F27B4E;--lcd:#A8B9A2;--lcd2:#9BAD95;--lcdtop:#B3C3AD;--segrgb:18,30,20;--peg:#F3F0E7;--hole:#0E1410;--scr:#56645A;--scrhi:#7D8B80;--scrlo:#3C473F}
+html[data-cw="carbon"]{--frame:#46494E;--frame2:#4F5257;--pnl:#5E6166;--well:#515459;--well2:#56595E;--key1:#EEE8DA;--key2:#E2DBC9;--keyside:#B3AA94;--keydn:#D9D1BD;--legend:#2A251E;--legdim:#6E665A;--label:#EEE9DD;--dimc:#B9B4A9;--cwhot:#F68A26;--lcd:#C2BCA9;--lcd2:#B5AF9B;--lcdtop:#CCC7B5;--segrgb:40,34,24;--peg:#F4EFE4;--hole:#26282B;--scr:#7E8288;--scrhi:#A3A7AD;--scrlo:#5F6267}
+html[data-cw="dolch"]{--frame:#2A2D32;--frame2:#32363B;--pnl:#454A51;--well:#383C42;--well2:#3D4147;--key1:#E7E9EB;--key2:#DADDE0;--keyside:#A6ABB1;--keydn:#D0D4D8;--legend:#202328;--legdim:#5D636B;--label:#E9EBED;--dimc:#A6ABB2;--cwhot:#E5493A;--lcd:#B5BDBB;--lcd2:#A8B1AF;--lcdtop:#C0C7C5;--segrgb:22,28,30;--peg:#F2F4F5;--hole:#1A1D21;--scr:#6A7078;--scrhi:#8E959D;--scrlo:#4D5258}
+html[data-cw="9009"]{--frame:#6B675E;--frame2:#76726A;--pnl:#8C887E;--well:#7C786F;--well2:#817D73;--key1:#F3EFE6;--key2:#E8E2D5;--keyside:#B9B1A1;--keydn:#DED8CA;--legend:#2A2824;--legdim:#6E6A62;--label:#F6F2EA;--dimc:#D7D1C4;--cwhot:#2AA69C;--lcd:#C9CDBA;--lcd2:#BCC0AC;--lcdtop:#D3D6C4;--segrgb:30,36,30;--peg:#F7F4ED;--hole:#3E3B35;--scr:#A39F95;--scrhi:#C3BFB5;--scrlo:#7C786F}
+html[data-cw]{--hot:var(--cwhot)!important;--acc-hi:color-mix(in srgb,var(--cwhot) 45%,white)!important;--acc-edge:color-mix(in srgb,var(--cwhot) 78%,black)!important;--acc-deep:color-mix(in srgb,var(--cwhot) 60%,black)!important;--acc-shade:color-mix(in srgb,var(--cwhot) 40%,transparent)!important;--ink:var(--label);--dim:var(--dimc);--slit:var(--label);--well:var(--well);--card:var(--pnl);--paper:var(--frame)}
+html[data-cw] button,html[data-cw] select,html[data-cw] input[type=text]{--ink:var(--legend);--dim:var(--legdim)}
+html[data-cw] body,html[data-cw] #stage{background:var(--tooth),linear-gradient(160deg,var(--frame2),var(--frame))!important;background-size:240px 240px,100% 100%!important}
+html[data-cw] #app{color:var(--label)}
+html[data-cw] .pnl{background-color:var(--pnl)!important;background-image:linear-gradient(var(--s1,45deg),transparent 44%,rgba(0,0,0,.6) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scrhi) 0,var(--scr) 2.2px,var(--scrlo) 3.3px,rgba(0,0,0,.45) 3.8px,rgba(255,255,255,.08) 4.4px,transparent 4.9px),linear-gradient(var(--s2,45deg),transparent 44%,rgba(0,0,0,.6) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scrhi) 0,var(--scr) 2.2px,var(--scrlo) 3.3px,rgba(0,0,0,.45) 3.8px,rgba(255,255,255,.08) 4.4px,transparent 4.9px),linear-gradient(var(--s3,45deg),transparent 44%,rgba(0,0,0,.6) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scrhi) 0,var(--scr) 2.2px,var(--scrlo) 3.3px,rgba(0,0,0,.45) 3.8px,rgba(255,255,255,.08) 4.4px,transparent 4.9px),linear-gradient(var(--s4,45deg),transparent 44%,rgba(0,0,0,.6) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scrhi) 0,var(--scr) 2.2px,var(--scrlo) 3.3px,rgba(0,0,0,.45) 3.8px,rgba(255,255,255,.08) 4.4px,transparent 4.9px)!important;
+ box-shadow:0 0 0 1px rgba(0,0,0,.55),1px 1px 0 2px rgba(255,255,255,.05),1px 1px 0 rgba(255,255,255,.09) inset,-1px -1px 0 rgba(0,0,0,.22) inset!important}
+html[data-cw] .pnl::after{opacity:.3}
+/* keys */
+html[data-cw] button:not(#play):not(.dotb):not(.kdel){background:linear-gradient(180deg,var(--key1),var(--key2))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1.5px 0 rgba(0,0,0,.07),0 3px 0 var(--keyside),0 3.5px 0 rgba(0,0,0,.35),2px 7px 9px rgba(0,0,0,.42),1px 3px 3px rgba(0,0,0,.28),0 0 0 2.5px var(--well),-.5px -.5px 0 3px rgba(0,0,0,.45),1px 1px 0 3px rgba(255,255,255,.07)!important}
+html[data-cw] button:not(#play):not(.dotb):not(.kdel):not(.on):not(:active){box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1.5px 0 rgba(0,0,0,.07),0 3px 0 var(--keyside),0 3.5px 0 rgba(0,0,0,.35),2px 7px 9px rgba(0,0,0,.42),1px 3px 3px rgba(0,0,0,.28),0 0 0 2.5px var(--well),-.5px -.5px 0 3px rgba(0,0,0,.45),1px 1px 0 3px rgba(255,255,255,.07)!important}
+html[data-cw] button:not(#play):not(.dotb):not(.kdel):active,html[data-cw] button.on:not(#play):not(.dotb),html[data-cw] .preset.on,html[data-cw] .blk.live,html[data-cw] .drop.on,html[data-cw] .fillb.go{background:linear-gradient(180deg,var(--keydn),var(--key2) 60%,var(--key1))!important;box-shadow:inset 0 1.5px 1.5px rgba(0,0,0,.16),inset 0 -1px 0 rgba(255,255,255,.5),0 .5px 0 var(--keyside),0 1px .8px rgba(0,0,0,.35),0 0 0 2.5px var(--well),-.5px -.5px 0 3px rgba(0,0,0,.45),1px 1px 0 3px rgba(255,255,255,.07)!important}
+html[data-cw] .gang{background:var(--well)!important;box-shadow:inset 1px 1.5px 2.5px rgba(0,0,0,.45),-.5px -.5px 0 .5px rgba(0,0,0,.4),1px 1px 0 .5px rgba(255,255,255,.07)!important}
+html[data-cw] .gang>button:not(#play):not(.dotb):not(.kdel):not(.on):not(:active){box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1.5px 0 rgba(0,0,0,.07),0 3px 0 var(--keyside),0 3.5px 0 rgba(0,0,0,.35),2px 7px 9px rgba(0,0,0,.42),1px 3px 3px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.45)!important}
+html[data-cw] .gang>button:not(#play):not(.dotb):not(.kdel):active,html[data-cw] .gang>button:not(#play):not(.dotb):not(.kdel).on{box-shadow:inset 0 1.5px 1.5px rgba(0,0,0,.16),inset 0 -1px 0 rgba(255,255,255,.5),0 .5px 0 var(--keyside),0 1px .8px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.45)!important}
+html[data-cw] button:not(#play):not(.dotb):not(.kdel):not(.on)::after{background:rgba(0,0,0,.18)}
+html[data-cw] #app header .grp button:not(#tap){color:var(--label)!important;--ink:var(--label)}
+html[data-cw] #app header button:not(#play),html[data-cw] #app #arr>button:not(#addSec),html[data-cw] #app #arr .seg button{background:radial-gradient(ellipse 120% 140% at 35% 30%,var(--key1),var(--key2) 70%,var(--keydn))!important;box-shadow:1px 1px 0 rgba(255,255,255,.7) inset,1px 1.5px 1.6px rgba(0,0,0,.4),.4px .6px .5px rgba(0,0,0,.35),0 0 0 2px var(--well),-.5px -.5px 0 2.4px rgba(0,0,0,.45),1px 1px 0 2.4px rgba(255,255,255,.07)!important}
+html[data-cw] #app header button.on:not(#play),html[data-cw] #app #arr .seg button.on,html[data-cw] #app header button:not(#play):active,html[data-cw] #app #arr>button:not(#addSec):active,html[data-cw] #app #arr .seg button:active{background:radial-gradient(ellipse 120% 140% at 35% 30%,var(--keydn),var(--key2) 70%,var(--keydn))!important;box-shadow:1px 1px 2px rgba(0,0,0,.2) inset,.3px .5px .5px rgba(0,0,0,.35),0 0 0 2px var(--well),-.5px -.5px 0 2.4px rgba(0,0,0,.45),1px 1px 0 2.4px rgba(255,255,255,.07)!important}
+html[data-cw] #app header .seg.gang,html[data-cw] #app #arr .seg.gang{background:var(--well)!important;box-shadow:inset 1px 1.5px 2.5px rgba(0,0,0,.45),1px 1px 0 .5px rgba(255,255,255,.07)!important}
+html[data-cw] #app header .seg.gang button,html[data-cw] #app #arr .seg.gang button{box-shadow:1px 1px 0 rgba(255,255,255,.7) inset,1px 1.5px 1.6px rgba(0,0,0,.4),.4px .6px .5px rgba(0,0,0,.35)!important}
+html[data-cw] #app header .seg.gang button.on,html[data-cw] #app #arr .seg.gang button.on,html[data-cw] #app header .seg.gang button:active,html[data-cw] #app #arr .seg.gang button:active{box-shadow:1px 1px 2px rgba(0,0,0,.2) inset,.3px .5px .5px rgba(0,0,0,.35)!important}
+html[data-cw] #app header .grp button:not(#tap){background:none!important;box-shadow:none!important}
+/* round caps */
+html[data-cw] #play,html[data-cw] .dotb,html[data-cw] .dotb.on{background:var(--well)!important;box-shadow:1px 1.5px 2.5px rgba(0,0,0,.5) inset,1px 1px 0 rgba(255,255,255,.07)!important}
+html[data-cw] #play::before,html[data-cw] .dotb::before{background:radial-gradient(circle at 35% 30%,var(--key1),var(--key2) 70%,var(--keydn))!important;box-shadow:1px 1px 0 rgba(255,255,255,.7) inset,1px 1.5px 1.6px rgba(0,0,0,.45),.4px .6px .5px rgba(0,0,0,.35)!important}
+html[data-cw] #play.on::before,html[data-cw] .dotb.on::before{background:radial-gradient(circle at 35% 30%,var(--keydn),var(--key2) 70%,var(--keydn))!important;box-shadow:1px 1px 2px rgba(0,0,0,.2) inset,.3px .5px .5px rgba(0,0,0,.35)!important}
+/* lamps: one accent per colourway */
+html[data-cw] #app .pips i{background:rgba(0,0,0,.35)!important;box-shadow:1px 1px 1.5px rgba(0,0,0,.5) inset,.6px .6px 0 rgba(255,255,255,.07)!important}
+html[data-cw] #app .pips i.on{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--cwhot) 45%,white),var(--cwhot) 55%,color-mix(in srgb,var(--cwhot) 75%,black))!important;box-shadow:0 0 6px 1px color-mix(in srgb,var(--cwhot) 55%,transparent)!important}
+html[data-cw] .blk::before{background:rgba(0,0,0,.3);box-shadow:1px 1px 1.5px rgba(0,0,0,.5) inset,1px 1px 0 rgba(255,255,255,.07)}
+/* screens */
+html[data-cw] #arrScroll{background-image:repeating-linear-gradient(0deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--lcdtop),var(--lcd) 40%,var(--lcd2))!important;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.45),1px 1px 0 rgba(255,255,255,.07),-1px -1px 0 rgba(0,0,0,.3)!important}
+html[data-cw] #lanes{background:linear-gradient(180deg,var(--lcdtop),var(--lcd) 40%,var(--lcd2))!important;box-shadow:inset 0 3px 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.45),1px 1px 0 rgba(255,255,255,.07),-1px -1px 0 rgba(0,0,0,.3)!important}
+html[data-cw] #app #arrScroll .blk,html[data-cw] #app #arrScroll #addSec{color:rgb(var(--segrgb))!important;border-color:rgba(var(--segrgb),.6)!important;text-shadow:1px 1.2px 0 rgba(var(--segrgb),.14)}
+html[data-cw] #app #arrScroll .blk i{color:rgb(var(--segrgb))!important}
+html[data-cw] #app #arrScroll .blk.sel{border-color:rgb(var(--segrgb))!important}
+html[data-cw] #app #arrScroll .blk.live{background:rgba(var(--segrgb),.88)!important;color:var(--lcd)!important}
+html[data-cw] #app #arrScroll .blk.live i{color:var(--lcd)!important}
+html[data-cw] #app #arrScroll .blk u{background:rgb(var(--segrgb))!important}
+html[data-cw] #app #arrScroll .blk.live u{background:var(--lcd)!important}
+/* pegboard */
+html[data-cw] #app #xy{background-color:var(--well2)!important;box-shadow:2px 3px 6px rgba(0,0,0,.45) inset,0 0 0 1px rgba(0,0,0,.35) inset,1px 1px 0 rgba(255,255,255,.07)!important}
+html[data-cw] #app #xy::before{background-image:radial-gradient(circle at 50% 50%,var(--hole) 0 3.4px,rgba(0,0,0,.55) 4px,rgba(0,0,0,.25) 4.6px,rgba(255,255,255,.08) 5.2px,transparent 5.8px)}
+html[data-cw] #app #xy .ax{color:var(--label)!important}
+html[data-cw] #app .mark{background:var(--peg)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 1px 1px 0 1px rgba(255,255,255,.9),inset -1px -1px 0 1px rgba(0,0,0,.1),5px 7px 4px rgba(0,0,0,.5),1.5px 2px 1.5px rgba(0,0,0,.45)!important}
+html[data-cw] #app #dot{background:var(--cwhot)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cwhot) 70%,black),inset 1.2px 1.2px 0 1px color-mix(in srgb,var(--cwhot) 50%,white),inset -1px -1px 0 1px color-mix(in srgb,var(--cwhot) 60%,black),7px 10px 6px rgba(0,0,0,.5),2px 2.8px 2px rgba(0,0,0,.45)!important}
+/* wells, sliders, sheets */
+html[data-cw] select,html[data-cw] input[type=text]{background:var(--well)!important;color:var(--label)!important;box-shadow:1px 1.5px 2.5px rgba(0,0,0,.5) inset,1px 1px 0 rgba(255,255,255,.07)!important}
+html[data-cw] input[type=range]::-webkit-slider-runnable-track{background:repeating-linear-gradient(90deg,var(--label) 0 3px,transparent 3px 8px) 0 0/var(--p,50%) 100% no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 3px,transparent 3px 8px)!important}
+html[data-cw] input[type=range]::-webkit-slider-thumb{background:linear-gradient(90deg,var(--key1),var(--key2))!important;box-shadow:2px 3px 4px rgba(0,0,0,.5)!important}
+html[data-cw] #sheet{background:color-mix(in srgb,var(--frame) 80%,transparent)!important}
+html[data-cw] .sheetBox{background:var(--pnl)!important;color:var(--label)}
+html[data-cw] .sheetHead{border-bottom:1px solid rgba(0,0,0,.4)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)!important}
+html[data-cw] .blk.sel{outline-color:var(--label)}
+html[data-cw] #app #arrScroll .blk b,html[data-cw] #app #arrScroll .blk i{line-height:0;display:block}
+#app #arrScroll .blk canvas.lcdm{display:block}
+#app #arrScroll .blk i{margin-top:5px;margin-bottom:4px}
+#app #arrScroll #addSec{display:flex;align-items:center;justify-content:center}
+
+/* ===== Genre: a readout, not a switch ===== */
+html[data-cw] #app header button#genreBtn{position:relative;transform:none!important;width:200px!important;height:58px;padding:0 14px!important;justify-content:flex-start!important}
+html[data-cw] #app header button#genreBtn::after{content:none!important}
+html[data-cw] #app header button#genreBtn small{display:none}
+/* take 1: an LCD window, with a selector knob beside it */
+html[data-gs="knob"] #app header button#genreBtn{background:repeating-linear-gradient(0deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--lcdtop),var(--lcd) 40%,var(--lcd2))!important;
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.45),1px 1px 0 rgba(255,255,255,.07),-1px -1px 0 rgba(0,0,0,.3)!important;color:rgb(var(--segrgb))!important}
+html[data-gs="knob"] #genreName{display:block;line-height:0}
+#gKnob{width:52px;height:52px;flex:none;cursor:ns-resize;touch-action:none;margin-left:-4px;outline-offset:3px}
+#gKnob canvas{width:52px;height:52px;display:block}
+html:not([data-gs="knob"]) #gKnob{display:none}
+/* take 2: a printed card sitting in a slot; it lifts when touched */
+html[data-gs="label"] #app header button#genreBtn{background:var(--well)!important;box-shadow:inset 1px 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),1px 1px 0 rgba(255,255,255,.08)!important;isolation:isolate;color:var(--legend)!important}
+html[data-gs="label"] #app header button#genreBtn::before{content:"";position:absolute;left:6px;right:6px;top:6px;bottom:6px;z-index:-1;
+ background:var(--tooth),linear-gradient(180deg,#FBF8F0,#F1ECE0);background-size:240px 240px,100% 100%;
+ box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(0,0,0,.06) inset,0 1px 1.5px rgba(0,0,0,.35);transition:transform .12s,box-shadow .12s}
+html[data-gs="label"] #app header button#genreBtn::after{content:""!important;position:absolute;left:14px;right:14px;top:auto;bottom:15px;width:auto;height:1px;margin:0;background:rgba(160,60,50,.35)!important;box-shadow:none!important;z-index:-1}
+html[data-gs="label"] #genreName{font:500 15px/1 "Courier New","IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;position:relative;top:-3px;transition:transform .12s}
+html[data-gs="label"] #genreBtn::before{transform:none}
+html[data-gs="label"] #app header button#genreBtn:active::before,html[data-gs="label"] #app header button#genreBtn.lift::before{transform:translateY(-5px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 8px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.3)}
+html[data-gs="label"] #app header button#genreBtn:active #genreName,html[data-gs="label"] #app header button#genreBtn.lift #genreName{transform:translateY(-5px)}
+
+/* ===== Footer: the status and the lanes share one LCD ===== */
+html[data-cw] footer{gap:0!important}
+html[data-cw] .lcdwin{flex:1;display:flex;min-width:0;align-items:stretch;
+ background:repeating-linear-gradient(0deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(var(--segrgb),.035) 0 1px,transparent 1px 3px),linear-gradient(180deg,var(--lcdtop),var(--lcd) 40%,var(--lcd2));
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.45),1px 1px 0 rgba(255,255,255,.07),-1px -1px 0 rgba(0,0,0,.3)}
+html[data-cw] .lcdwin #lanes{background:none!important;box-shadow:none!important}
+html[data-cw] .lcdwin #pos{flex:none;width:150px;padding:0 14px 0 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;line-height:0;
+ border-right:1.5px dotted rgba(var(--segrgb),.35);margin:8px 0}
+html[data-cw] .lcdwin #posSec,html[data-cw] .lcdwin #posBar{font-size:0;line-height:0;color:rgb(var(--segrgb))}
+html[data-cw] .lcdwin #posBar{opacity:.75}
 </style>
 </head>
 <body>
@@ -1169,10 +1267,10 @@ function drawLanes(b,step){
  lastDraw={b:b,step:step};
  const W=cv.clientWidth,Hh=cv.clientHeight,n=LANES.length,lh=Hh/n,steps=b?b.steps:32,cw=W/steps,px=Math.max(3,Math.min(lh,cw)*.62);cx.clearRect(0,0,W,Hh);
  // an LCD: every segment faintly visible, lit segments dark with a ghost shadow on the backplane
- const seg=(x,y,sz,a)=>{cx.fillStyle='rgba(30,42,31,'+(a*.16)+')';cx.fillRect(x-sz/2+1.2,y-sz/2+1.6,sz,sz);cx.fillStyle='rgba(30,42,31,'+a+')';cx.fillRect(x-sz/2,y-sz/2,sz,sz)};
- cx.fillStyle='rgba(30,42,31,.07)';for(let li=0;li<n;li++)for(let s=0;s<steps;s++)cx.fillRect((s+.5)*cw-px/2,(li+.5)*lh-px/2,px,px);
+ const SR=getComputedStyle(document.documentElement).getPropertyValue('--segrgb').trim()||'30,42,31';const seg=(x,y,sz,a)=>{cx.fillStyle='rgba('+SR+','+(a*.16)+')';cx.fillRect(x-sz/2+1.2,y-sz/2+1.6,sz,sz);cx.fillStyle='rgba('+SR+','+a+')';cx.fillRect(x-sz/2,y-sz/2,sz,sz)};
+ cx.fillStyle='rgba('+SR+',.07)';for(let li=0;li<n;li++)for(let s=0;s<steps;s++)cx.fillRect((s+.5)*cw-px/2,(li+.5)*lh-px/2,px,px);
  if(!b)return;
- if(step>=0){cx.fillStyle='rgba(30,42,31,.10)';cx.fillRect(step*cw+1,1,cw-2,Hh-2)}
+ if(step>=0){cx.fillStyle='rgba('+SR+',.10)';cx.fillRect(step*cw+1,1,cw-2,Hh-2)}
  b.hits.forEach(x=>{const li=LANE_OF[x.slot],cur=Math.floor(x.s)===step;seg((x.s+.5)*cw,(li+.5)*lh,px*(cur?1.15:.55+.45*x.v),cur?.95:.82)});
 }
 let liveIdx=-1;
@@ -1454,9 +1552,10 @@ $('#card').classList.toggle('flip',!!ui.flip);$('#rcard').classList.toggle('flip
 const F={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100']};
 function draw(c,t,h){const dpr=Math.min(2,devicePixelRatio||1),p=h/7,gw=t.length*6*p-p,w=Math.ceil(gw);c.style.width=w+'px';c.style.height=h+'px';c.width=w*dpr;c.height=Math.ceil(h*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
  const r=p*.4,pts=(want,rr)=>{const P=new Path2D();let x0=0;for(const ch of t){const g=F[ch];if(!g){x0+=6*p;continue}g.forEach((row,j)=>{for(let i=0;i<5;i++)if((row[i]==='1')===want){const px=x0+i*p+p/2,py=j*p+p/2;P.moveTo(px+rr,py);P.arc(px,py,rr,0,6.2832)}});x0+=6*p}return P};
- const off=pts(false,r*.42);x.save();x.translate(r*.14,r*.14);x.fillStyle='rgba(255,255,255,.95)';x.fill(off);x.restore();x.fillStyle='rgba(34,56,42,.24)';x.fill(off);
- const on=pts(true,r*.92);x.save();x.shadowColor='rgba(34,56,42,.5)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.32;x.shadowOffsetY=r*.45;x.fillStyle='#161616';x.fill(on);x.restore();
- const hi=pts(true,r*.33);x.save();x.translate(-r*.3,-r*.3);x.fillStyle='rgba(255,255,255,.28)';x.fill(hi);x.restore()}
+ const LB=getComputedStyle(document.documentElement).getPropertyValue('--label').trim()||'#161616';
+ const off=pts(false,r*.42);x.save();x.translate(r*.14,r*.14);x.fillStyle='rgba(255,255,255,.08)';x.fill(off);x.restore();x.fillStyle='rgba(0,0,0,.42)';x.fill(off);
+ const on=pts(true,r*.92);x.save();x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=r*.7;x.shadowOffsetX=r*.32;x.shadowOffsetY=r*.45;x.fillStyle=LB;x.fill(on);x.restore();
+ const hi=pts(true,r*.33);x.save();x.translate(-r*.3,-r*.3);x.fillStyle='rgba(255,255,255,.5)';x.fill(hi);x.restore()}
 const el=document.getElementById('bpmVal');if(el){el.classList.add('dmh');const c=document.createElement('canvas');let last='';
  const tick=()=>{const t=el.textContent.trim();if(t!==last||!c.isConnected){last=t;el.setAttribute('aria-label',t+' BPM');
    [...el.childNodes].forEach(n=>{if(n!==c)n.remove()});const sp=document.createElement('span');sp.className='t';sp.textContent=t;el.prepend(sp);el.appendChild(c);draw(c,t,34)}requestAnimationFrame(tick)};
@@ -1472,6 +1571,70 @@ if(DBG.on){const d=document.createElement('pre');d.style.cssText='position:fixed
 /* gang any row of two or more rectangular buttons into one plate, as the panels re-render */
 (function(){const tag=()=>document.querySelectorAll('#app *,.sheetBox *').forEach(el=>{const k=[...el.children];if(k.length>1&&k.every(c=>c.tagName==='BUTTON'&&!c.classList.contains('dotb')&&c.id!=='play'))el.classList.add('gang')});
  new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});tag()})();
+</script>
+<script>
+/* song layout LCD: names and bar counts in dot matrix */
+(function(){window.__lcdDraw=(el,t,p,col)=>draw(el,t,p,col);const F={'A':'01110 10001 10001 11111 10001 10001 10001','B':'11110 10001 10001 11110 10001 10001 11110','C':'01110 10001 10000 10000 10000 10001 01110','D':'11110 10001 10001 10001 10001 10001 11110','E':'11111 10000 10000 11110 10000 10000 11111','F':'11111 10000 10000 11110 10000 10000 10000','G':'01110 10001 10000 10111 10001 10001 01111','H':'10001 10001 10001 11111 10001 10001 10001','I':'01110 00100 00100 00100 00100 00100 01110','J':'00111 00010 00010 00010 00010 10010 01100','K':'10001 10010 10100 11000 10100 10010 10001','L':'10000 10000 10000 10000 10000 10000 11111','M':'10001 11011 10101 10101 10001 10001 10001','N':'10001 11001 10101 10011 10001 10001 10001','O':'01110 10001 10001 10001 10001 10001 01110','P':'11110 10001 10001 11110 10000 10000 10000','Q':'01110 10001 10001 10001 10101 10010 01101','R':'11110 10001 10001 11110 10100 10010 10001','S':'01111 10000 10000 01110 00001 00001 11110','T':'11111 00100 00100 00100 00100 00100 00100','U':'10001 10001 10001 10001 10001 10001 01110','V':'10001 10001 10001 10001 10001 01010 00100','W':'10001 10001 10001 10101 10101 10101 01010','X':'10001 10001 01010 00100 01010 10001 10001','Y':'10001 10001 01010 00100 00100 00100 00100','Z':'11111 00001 00010 00100 01000 10000 11111',
+'0':'01110 10001 10011 10101 11001 10001 01110','1':'00100 01100 00100 00100 00100 00100 01110','2':'01110 10001 00001 00010 00100 01000 11111','3':'11111 00010 00100 00010 00001 10001 01110','4':'00010 00110 01010 10010 11111 00010 00010','5':'11111 10000 11110 00001 00001 10001 01110','6':'00110 01000 10000 11110 10001 10001 01110','7':'11111 00001 00010 00100 01000 01000 01000','8':'01110 10001 10001 01110 10001 10001 01110','9':'01110 10001 10001 01111 00001 00010 01100',
+' ':'00000 00000 00000 00000 00000 00000 00000','+':'00000 00100 00100 11111 00100 00100 00000','-':'00000 00000 00000 11111 00000 00000 00000','/':'00000 00001 00010 00100 01000 10000 00000','·':'00000 00000 00000 00100 00000 00000 00000','.':'00000 00000 00000 00000 00000 01100 01100','&':'01100 10010 10100 01000 10101 10010 01101',"'":'00100 00100 00000 00000 00000 00000 00000','?':'01110 10001 00001 00010 00100 00000 00100','!':'00100 00100 00100 00100 00100 00000 00100'};
+ const draw=(el,txt,p,col)=>{const t=txt.toUpperCase(),dpr=Math.min(2,devicePixelRatio||1),g=1,W=Math.max(1,t.length*6*p-p)+p,H=7*p+p;
+  let c=el.querySelector('canvas.lcdm');if(!c){c=document.createElement('canvas');c.className='lcdm';c.setAttribute('aria-hidden','true')}
+  c.width=Math.ceil(W*dpr);c.height=Math.ceil(H*dpr);c.style.width=W+'px';c.style.height=H+'px';const x=c.getContext('2d');x.scale(dpr,dpr);
+  const m=col.match(/[\d.]+/g)||[0,0,0,1],rgb=m.slice(0,3).join(','),r=p*.44;
+  const P=new Path2D();let x0=0;for(const ch of t){const gl=(F[ch]||F['?']).split(' ');gl.forEach((row,j)=>{for(let i=0;i<5;i++)if(row[i]==='1'){const px=x0+i*p+p/2,py=j*p+p/2;P.moveTo(px+r,py);P.arc(px,py,r,0,6.2832)}});x0+=6*p}
+  // the faint ghost of every pixel cell, as on a real LCD
+  const G=new Path2D();x0=0;for(const ch of t){for(let j=0;j<7;j++)for(let i=0;i<5;i++){const px=x0+i*p+p/2,py=j*p+p/2;G.moveTo(px+r,py);G.arc(px,py,r,0,6.2832)}x0+=6*p}
+  x.fillStyle='rgba('+rgb+',.07)';x.fill(G);
+  x.save();x.translate(p*.35,p*.45);x.fillStyle='rgba('+rgb+',.16)';x.fill(P);x.restore();x.fillStyle='rgb('+rgb+')';x.fill(P);return c};
+ const conv=()=>{const box=document.getElementById('arrScroll');if(!box)return;
+  box.querySelectorAll('.blk').forEach(b=>{const col=getComputedStyle(b).color;[['b',2.4],['i',1.7]].forEach(([tag,p])=>{const e=b.querySelector(':scope>'+tag);if(!e)return;
+   const txt=e.dataset.txt!==undefined&&e.querySelector('canvas.lcdm')?e.dataset.txt:e.textContent;const key=txt+'|'+col;if(e.dataset.k===key)return;
+   e.dataset.txt=txt;e.dataset.k=key;e.setAttribute('aria-label',txt);const c=draw(e,txt,p,col);e.textContent='';e.appendChild(c)})});
+  const a=document.getElementById('addSec');if(a){const col=getComputedStyle(a).color,k='+|'+col;if(a.dataset.k!==k){a.dataset.k=k;a.setAttribute('aria-label','Add section');const c=draw(a,'+',3.6,col);a.textContent='';a.appendChild(c)}}};
+ let q=0;const kick=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;conv()})}};
+ new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class']});conv()})();
+</script>
+<script>
+/* genre readout: LCD dot matrix + a detented selector knob */
+(function(){const root=document.documentElement,btn=document.getElementById('genreBtn'),nm=document.getElementById('genreName');if(!btn)return;
+ const css=k=>getComputedStyle(root).getPropertyValue(k).trim();
+ // the LCD: re-draw the name in dots whenever it changes
+ let last='';const paint=()=>{if(root.dataset.gs!=='knob'){if(nm.querySelector('canvas')){nm.textContent=last}return}
+  const t=nm.querySelector('canvas')?last:nm.textContent;const key=t+'|'+css('--segrgb');if(nm.dataset.k===key&&nm.querySelector('canvas'))return;last=t;nm.dataset.k=key;
+  nm.setAttribute('aria-label',t);const c=window.__lcdDraw(nm,t,2.4,'rgb('+css('--segrgb')+')');nm.textContent='';nm.appendChild(c)};
+ new MutationObserver(()=>{if(!nm.querySelector('canvas')||nm.childNodes.length>1||nm.firstChild.nodeType===3){last=nm.textContent||last;nm.dataset.k='';paint()}}).observe(nm,{childList:true,characterData:true,subtree:true});
+ // the knob: one detent per genre
+ const k=document.createElement('div');k.id='gKnob';k.tabIndex=0;k.setAttribute('role','slider');k.setAttribute('aria-label','Genre');k.innerHTML='<canvas width="104" height="104"></canvas>';btn.after(k);
+ const x=k.querySelector('canvas').getContext('2d');
+ const slit=(x1,y1,x2,y2,w,f)=>{x.lineCap='butt';x.lineWidth=w;x.strokeStyle='rgba(255,255,255,.08)';x.beginPath();x.moveTo(x1+.9,y1+.9);x.lineTo(x2+.9,y2+.9);x.stroke();x.strokeStyle=f;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
+ const idx=()=>Math.max(0,G_LIST.findIndex(g=>g.id===song.genre));
+ const draw=()=>{const n=G_LIST.length,v=idx()/(n-1),S=104,c=52,A=f=>(-225+f*270)*Math.PI/180,lab=css('--label')||'#eee';x.clearRect(0,0,S,S);
+  for(let i=0;i<n;i++){const f=i/(n-1),a=A(f),on=i===idx(),ca=Math.cos(a),sa=Math.sin(a);slit(c+ca*41,c+sa*41,c+ca*(on?51:48),c+sa*(on?51:48),on?3:2,on?css('--cwhot'):'rgba(0,0,0,.45)')}
+  const a=A(v),RO=30,RI=22.5,LA=-Math.PI*.75,P=new Path2D();P.arc(c,c,RO,0,6.2832);
+  x.save();x.fillStyle=css('--key1');x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=12;x.shadowOffsetX=6;x.shadowOffsetY=9;x.fill(P);x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=2;x.shadowOffsetX=1;x.shadowOffsetY=1.4;x.fill(P);x.restore();
+  for(let q=0;q<56;q++){const f=a+q/56*6.2832,s2=Math.round(222+Math.cos(f-LA)*30);x.strokeStyle='rgb('+s2+','+(s2-4)+','+(s2-12)+')';x.lineWidth=1.6;x.beginPath();x.moveTo(c+Math.cos(f)*RI,c+Math.sin(f)*RI);x.lineTo(c+Math.cos(f)*RO,c+Math.sin(f)*RO);x.stroke()}
+  x.fillStyle=css('--key1');x.beginPath();x.arc(c,c,RI,0,6.2832);x.fill();x.lineWidth=1;x.strokeStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(c,c,RI-.5,Math.PI*.9,Math.PI*1.85);x.stroke();
+  x.lineCap='round';x.lineWidth=3;x.strokeStyle=css('--legend');x.beginPath();x.moveTo(c+Math.cos(a)*6,c+Math.sin(a)*6);x.lineTo(c+Math.cos(a)*(RI-3),c+Math.sin(a)*(RI-3));x.stroke();
+  k.setAttribute('aria-valuetext',G_LIST[idx()].name)};
+ const step=d=>{const i=Math.max(0,Math.min(G_LIST.length-1,idx()+d));if(i!==idx()){setGenre(G_LIST[i].id);draw()}};
+ k.addEventListener('pointerdown',e=>{e.preventDefault();k.setPointerCapture(e.pointerId);let y0=e.clientY;k.onpointermove=ev=>{const d=Math.trunc((y0-ev.clientY)/14);if(d){y0-=d*14;step(d)}};k.onpointerup=k.onpointercancel=()=>{k.onpointermove=null}});
+ k.addEventListener('wheel',e=>{e.preventDefault();step(e.deltaY>0?1:-1)},{passive:false});
+ k.addEventListener('keydown',e=>{const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(d){e.preventDefault();step(d)}});
+ // the label lifts out of its slot before the list opens
+ btn.addEventListener('pointerdown',()=>{if(root.dataset.gs==='label'){btn.classList.add('lift');setTimeout(()=>btn.classList.remove('lift'),420)}});
+ const tick=()=>{paint();draw()};new MutationObserver(tick).observe(root,{attributes:true,attributeFilter:['data-gs','data-cw']});
+ setInterval(()=>{if(root.dataset.gs==='knob'){paint();draw()}},500);tick()})();
+</script>
+<script>
+/* footer status in LCD dots */
+(function(){const pos=document.getElementById('pos'),lanes=document.getElementById('lanes');if(!pos||!lanes)return;
+ const w=document.createElement('div');w.className='lcdwin';pos.parentNode.insertBefore(w,pos);w.appendChild(pos);w.appendChild(lanes);
+ const seg=()=>'rgb('+getComputedStyle(document.documentElement).getPropertyValue('--segrgb').trim()+')';
+ const one=(el,p)=>{const c=el.querySelector('canvas.lcdm'),t=c&&el.childNodes.length===1?el.dataset.txt:el.textContent;const col=seg(),k=t+'|'+col;if(el.dataset.k===k&&c&&el.childNodes.length===1)return;
+  el.dataset.txt=t;el.dataset.k=k;el.setAttribute('aria-label',t);el.textContent='';if(t)el.appendChild(window.__lcdDraw(el,t,p,col))};
+ let q=0;const run=()=>{q=0;one(document.getElementById('posSec'),2.6);one(document.getElementById('posBar'),1.8)};
+ new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(run)}}).observe(pos,{childList:true,characterData:true,subtree:true});run();
+ window.dispatchEvent(new Event('resize'))})();
 </script>
 </body>
 </html>
