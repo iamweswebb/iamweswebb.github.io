@@ -1207,6 +1207,7 @@ function tick(){
 async function play(){
  await ensureAudio();
  if(E.playing){stop();return}
+ if(!play.counted){play.counted=true;try{window.goatcounter.count({path:'pocket-play',title:'Pocket: pressed play',event:true})}catch(e){}}   // once per visit
  E.perf=new Performer(song,ui.sel,{countIn:song.countIn});E.perf.energy=song.energy||0;E.drop=null;if(ui.autoFlip!==false){ui.rflip=true}renderPerform();applyRFlip();
  E.cur=null;E.vis=[];E.ending=false;E.stopTime=0;E.nextStart=E.ctx.currentTime+.08;E.playing=true;
  E.timer=setInterval(tick,25);tick();renderTop();
@@ -1755,5 +1756,6 @@ if(DBG.on){const d=document.createElement('pre');d.style.cssText='position:fixed
  new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(run)}}).observe(pos,{childList:true,characterData:true,subtree:true});run();
  window.dispatchEvent(new Event('resize'))})();
 </script>
+<script data-goatcounter="https://iamweswebb.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

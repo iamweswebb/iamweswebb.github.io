@@ -23,3 +23,10 @@ D.addEventListener('click',e=>{
 window.addEventListener('pageshow',ev=>{if(ev.persisted){wipe.classList.remove('out','in');}});}
 D.body?mount():D.addEventListener('DOMContentLoaded',mount);
 })();
+
+/* Visitor counts: https://iamweswebb.goatcounter.com (no cookies) */
+(function(){
+const s=document.createElement('script');
+s.async=true;s.dataset.goatcounter='https://iamweswebb.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
+document.head.appendChild(s);
+})();
