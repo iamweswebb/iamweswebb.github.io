@@ -4,22 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Experiments · iamweswebb</title>
-
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<meta name="description" content="Playable prototypes and odd ideas. Even if you fall flat on your face, at least you’re moving forward.">
-<meta property="og:title" content="Experiments · iamweswebb">
-<meta property="og:description" content="Playable prototypes and odd ideas. Even if you fall flat on your face, at least you’re moving forward.">
-<meta property="og:image" content="https://iamweswebb.com/assets/img/drone-synth.png">
+<meta name="description" content="Pocket, a drummer to jam with. Plays right in your browser.">
+<meta property="og:title" content="Pocket · iamweswebb">
+<meta property="og:description" content="A drummer to jam with. Plays right in your browser.">
+<meta property="og:image" content="https://iamweswebb.com/assets/pocket/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Syne:wght@700;800&family=JetBrains+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: #080608; color: #e8e0d4; font-family: 'JetBrains Mono', monospace; overflow-x: hidden; }
+  body { background: #080608; color: #e8e0d4; font-family: 'JetBrains Mono', monospace; overflow-x: clip; }
   a { text-decoration: none; }
+  :focus-visible { outline: 2px solid #e2007a; outline-offset: 4px; }
+
+  /* same nav and footer as the rest of the site */
   nav {
     display: flex; justify-content: space-between; align-items: center;
     padding: 18px 52px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
@@ -31,55 +33,112 @@
   nav ul li a { color: rgba(232,224,212,0.35); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.15s; }
   nav ul li a:hover { color: #e2007a; }
   nav ul li a.here { color: #e8e0d4; }
-  .hero {
-    min-height: 78vh; display: flex; flex-direction: column; justify-content: flex-end;
-    padding: 0 52px 56px; border-bottom: 1px solid rgba(232,224,212,0.08);
-    position: relative; overflow: hidden;
-  }
-  .hero-bg { position: absolute; inset: 0; z-index: 0; background: url('assets/img/drone-synth.png') center/cover no-repeat; opacity: 0.5; }
-  .hero-bg::after { content:''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,6,8,0.55) 0%, rgba(8,6,8,0.25) 45%, #080608 100%); }
-  .hero > *:not(.hero-bg) { position: relative; z-index: 1; }
-  .hero h1 {
-    font-family: 'Anton', sans-serif; font-weight: 400;
-    font-size: clamp(44px, 6vw, 110px); line-height: 0.92; letter-spacing: 0.01em;
-    text-transform: uppercase; color: #e8e0d4;
-  }
-  .hero h1 span { color: #e2007a; }
-  .hero-meta { margin-top: 48px; border-top: 1px solid rgba(232,224,212,0.08); }
-  .hero-meta p { padding: 26px 0 0; font-size: 12px; line-height: 1.9; letter-spacing: 0.04em; color: rgba(232,224,212,0.4); max-width: 480px; }
-  .exp-row {
-    display: grid; grid-template-columns: 64px 1fr auto;
-    align-items: center; gap: 32px;
-    padding: 44px 52px; border-bottom: 1px solid rgba(232,224,212,0.08);
-    transition: background 0.25s; position: relative;
-  }
-  .exp-row:hover { background: rgba(232,224,212,0.04); }
-  .exp-num { font-size: 11px; color: rgba(232,224,212,0.3); }
-  .exp-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(30px, 4vw, 60px); line-height: 1.0; letter-spacing: -0.03em; color: #e8e0d4; transition: color 0.25s; display: block; }
-  .exp-row:hover .exp-name { color: #e2007a; }
-  .exp-desc { font-family: 'Lora', serif; font-size: 14px; line-height: 1.7; color: rgba(232,224,212,0.4); margin-top: 12px; max-width: 520px; display: block; }
-  .exp-status {
-    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
-    padding: 8px 16px; border: 1px solid rgba(232,224,212,0.2);
-    border-radius: 100px; white-space: nowrap; color: rgba(232,224,212,0.45);
-  }
-  .exp-status.live { background: #e2007a; color: #fff; border-color: #e2007a; }
   footer { padding: 28px 52px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 0.1em; color: rgba(232,224,212,0.25); }
   footer a { color: inherit; transition: color 0.15s; }
   footer a:hover { color: #e2007a; }
-  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-  .fade-in { animation: fadeUp 0.6s ease both; }
 
-@media(max-width:760px){
-  nav{flex-wrap:wrap;padding:14px 20px;gap:8px 16px}
-  nav ul{order:3;width:100%;flex-wrap:wrap;gap:8px 18px}
-  .hero{padding:0 20px 44px}
-  .hero h1{font-size:clamp(30px,8.5vw,110px)}
-  .exp-row{grid-template-columns:1fr;gap:16px;padding:36px 20px}
-  .exp-num{display:none}
-  .exp-status{justify-self:start}
-  footer{flex-direction:column;align-items:flex-start;gap:8px;padding:24px 20px}
-}
+  h1, h2 { font-family: 'Anton', sans-serif; font-weight: 400; line-height: 0.92; letter-spacing: 0.01em; text-transform: uppercase; }
+  .btn {
+    display: inline-block; padding: 20px 40px; background: #e2007a; color: #fff; border: 1px solid #e2007a; border-radius: 2px; cursor: pointer;
+    font: 500 14px/1.2 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; transition: background 0.2s, color 0.2s;
+  }
+  .btn:hover { background: #e8e0d4; border-color: #e8e0d4; color: #080608; }
+
+  /* night shots of Pocket. Nothing moves on its own: scrolling plays the frames. */
+  .shot { position: relative; }
+  .scrub { height: 330vh; }
+  .hero, .view { height: 100vh; height: 100svh; min-height: 580px; overflow: hidden; }
+  .view { position: sticky; top: 0; }
+  .cam { position: absolute; inset: 0; }
+  .hero .cam { inset: -9% 0; transform: translate3d(0, calc(var(--y, 0) * 9%), 0); will-change: transform; }
+  .cam img, .cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vibe .cam, .live .cam { transform: translateY(60px); }
+  .scrub .cam picture + picture img { opacity: 0; transition: opacity 0.22s ease; }
+  .scrub .cam picture.in img { opacity: 1; }
+  .bar { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(0.6px) drop-shadow(0 0 5px rgba(201,214,180,0.7)); }
+  .bar.p { display: none; }
+  .hero::after, .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,6,8,0.8) 0%, transparent 15%, transparent 45%, rgba(8,6,8,0.9) 100%); }
+  .words { position: absolute; z-index: 2; left: 52px; right: 52px; bottom: 52px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: 20px 56px; align-items: end; }
+  .words h2 { font-size: clamp(80px, 11.6vw, 230px); line-height: 0.9; margin-left: -0.03em; }
+  .copy { font-family: 'Lora', serif; font-size: 18px; line-height: 1.65; color: rgba(232,224,212,0.82); }
+  .words .btn { margin-top: 24px; }
+
+  .hero .cam { animation: power 1.8s ease both; }
+  @keyframes power { from { opacity: 0; } to { opacity: 1; } }
+  .hero h1 { position: absolute; z-index: 2; left: 52px; bottom: 60px; width: min(58vw, 1000px); }
+  .hero .btn { position: absolute; z-index: 3; right: 52px; bottom: 64px; }
+  .logo { display: block; width: 100%; height: auto; }
+
+  /* the tablet slides in from the far right, then wakes up */
+  .stage { height: 300vh; position: relative; }
+  .pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 580px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(16px, 3vh, 34px); padding: 74px 20px 24px; perspective: 1700px; }
+  .stage .top { display: grid; justify-items: center; gap: clamp(12px, 2vh, 22px); text-align: center; opacity: var(--t, 1); transform: translateY(calc((1 - var(--t, 1)) * 24px)); }
+  .stage h2 { font-size: clamp(44px, min(7.6vw, 12.5vh), 130px); }
+  .stage .copy { max-width: 620px; }
+  /* a tablet, built in real 3D: stacked metal slices, bezel, screen, glass */
+  .unit { position: relative; flex: none; width: min(80vw, 96vh); aspect-ratio: 1.7; --r: calc(min(80vw, 96vh) * .036); transform-style: preserve-3d;
+    transform: translateX(calc((1 - var(--p, 1)) * 125vw))
+      rotateX(calc(11deg + (1 - var(--p, 1)) * 40deg - var(--g, 1) * 2deg))
+      rotateY(calc(-14deg - (1 - var(--p, 1)) * 34deg - (1 - var(--g, 1)) * 7deg))
+      rotateZ(calc(2deg - (1 - var(--p, 1)) * 14deg)); }
+  .unit > * { position: absolute; inset: 0; border-radius: var(--r); }
+  .shade { transform: translateZ(-70px) translate(3%, 9%); background: rgba(0,0,0,0.9); filter: blur(46px); }
+  .spill { transform: translateZ(-60px) scale(1.08); background: rgba(190,206,172,0.2); filter: blur(70px); opacity: var(--l, 1); }
+  .slab { transform: translate3d(calc(var(--n) * .045vw), calc(var(--n) * .062vw), calc(var(--n) * -.18vw)); background: linear-gradient(100deg, #3c3d41 0%, #9a9ca1 24%, #4a4b4f 48%, #a3a5aa 68%, #5a3a4c 86%, #b3126a 100%); }
+  .slab.end { background: linear-gradient(100deg, #2c2d30, #55565a 60%, #7d0a4a); }
+  .face { background: #050506; box-shadow: inset 0 0 0 1.5px #b9bbc0, inset 0 0 0 3px #2a2b2e, inset 0 0 14px rgba(255,255,255,0.05); }
+  .face::before { content: ''; position: absolute; left: 50%; top: 1.35%; width: 0.8%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #3f5a78 0 18%, #0d1218 45%, #17181b 72%); }
+  .panel { position: absolute; left: 3.1%; right: 3.1%; top: 50%; aspect-ratio: 16/9; transform: translateY(-50%); overflow: hidden; border-radius: calc(var(--r) * .28); background: #030304; }
+  .panel img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--l, 1); filter: brightness(calc(.55 + var(--l, 1) * .43)); }
+  .glass { overflow: hidden; }
+  .glass::before { content: ''; position: absolute; inset: -30% -60%; transform: translateX(calc(48% - var(--g, 1) * 54%));
+    background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,0.03) 36%, rgba(255,255,255,0.25) 44%, rgba(255,255,255,0.15) 49.7%, transparent 50%, transparent 52.5%, rgba(255,255,255,0.15) 52.9%, rgba(255,255,255,0.04) 56.5%, transparent 57%); }
+  .glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(200deg, rgba(255,120,190,0.13) 0%, transparent 26%), linear-gradient(20deg, transparent 70%, rgba(255,255,255,0.07) 100%); box-shadow: inset -1px 1px 1px rgba(255,150,205,0.5); }
+
+  .lab { padding: 110px 52px; border-bottom: 1px solid rgba(232,224,212,0.08); display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px 80px; align-items: end; }
+  .lab h2 { font-size: clamp(34px, 4.6vw, 76px); line-height: 1.04; }
+  .lab h2 span { color: #e2007a; }
+  .lab label { display: block; font-size: 13px; color: rgba(232,224,212,0.7); margin-bottom: 12px; }
+  .lab .row { display: flex; gap: 10px; }
+  .lab input { flex: 1; min-width: 0; height: 58px; padding: 0 18px; background: transparent; border: 1px solid rgba(232,224,212,0.28); border-radius: 2px; color: #e8e0d4; font: 400 16px 'JetBrains Mono', monospace; }
+  .lab input:focus { outline: none; border-color: #e2007a; }
+  .lab .btn { height: 58px; padding: 0 28px; }
+  .lab output { display: block; min-height: 20px; margin-top: 10px; font-size: 13px; color: #ff4fa8; }
+
+  #shelf { grid-column: 1 / -1; border-top: 1px solid rgba(232,224,212,0.12); } #shelf[hidden] { display: none; }
+  #shelf a { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px 80px; align-items: center; padding: 30px 0; border-bottom: 1px solid rgba(232,224,212,0.12); color: #e8e0d4; }
+  #shelf strong { font: 400 clamp(34px, 4.4vw, 68px)/0.95 'Anton', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; transition: color 0.2s; }
+  #shelf a:hover strong { color: #e2007a; }
+  #shelf span { font: 400 16px/1.6 'Lora', serif; color: rgba(232,224,212,0.7); }
+  #relock { margin-top: 30px; background: none; border: 0; padding: 12px 0; color: rgba(232,224,212,0.7); font: 400 13px 'JetBrains Mono', monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  #lab[hidden] { display: none; }
+
+  @media (max-width: 760px) {
+    #shelf a { grid-template-columns: minmax(0, 1fr); padding: 24px 0; } #shelf strong { font-size: 12vw; }
+    nav { flex-wrap: wrap; padding: 14px 20px; gap: 8px 16px; }
+    nav ul { order: 3; width: 100%; flex-wrap: wrap; gap: 8px 18px; }
+    footer { flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 20px; }
+    .btn { width: 100%; text-align: center; padding: 24px; font-size: 16px; }
+    .hero h1 { left: 20px; right: 20px; top: 116px; bottom: auto; width: auto; }
+    .hero .btn { left: 20px; right: 20px; bottom: 28px; width: auto; }
+    .scrub { height: 290vh; }
+    .vibe .cam, .live .cam { transform: none; }
+    .bar.d { display: none; } .bar.p { display: block; }
+    .words { left: 20px; right: 20px; bottom: 28px; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .words h2 { font-size: 19.5vw; }
+    .copy { font-size: 17px; line-height: 1.55; }
+    .words .btn { margin-top: 18px; }
+    .stage { height: 260vh; }
+    .stage h2 { font-size: 17.5vw; }
+    .unit { width: 92vw; --r: 3.4vw; }
+    .lab { grid-template-columns: minmax(0,1fr); padding: 72px 20px; gap: 44px; }
+    .lab h2 { font-size: 9.6vw; }
+    .lab .btn { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .hero .cam { transform: none; } .stage, .scrub { height: auto; } .pin, .view { position: relative; }
+  }
 </style>
 </head>
 <body>
@@ -92,138 +151,159 @@
     <li><a href="work.html">Design</a></li>
     <li><a href="sculpture.html">Sculpture</a></li>
     <li><a href="music.html">Music</a></li>
-    <li><a href="#" class="here">Experiments</a></li>
+    <li><a href="experiments.html" class="here" aria-current="page">Experiments</a></li>
   </ul>
 </nav>
 
-<div class="fade-in">
-<section class="hero">
-  <div class="hero-bg"></div>
-  <h1>Even if you fall flat<br>on your face, at least<br><span>you're moving forward</span></h1>
-  <div class="hero-meta">
-    <p>SOFTWARE TOYS AND TOOLS. SOME FINISHED, SOME COOKING, SOME ABANDONED MID-BAKE. THIS IS THE LAB.</p>
+<main>
+<section class="shot hero">
+  <div class="cam"><picture><source media="(max-width: 760px)" srcset="assets/pocket/hero-p.webp"><img src="assets/pocket/hero-d.webp" alt="Close-up of Pocket in the dark, its green display glowing"></picture></div>
+  <h1 aria-label="Pocket"><svg class="logo" viewBox="100 96 748 184" fill="currentColor" aria-hidden="true"><path d="M330.5,230.7v42.3c-.2,0-26.1,0-26.1,0l.2-84.4c0-17.6,10.1-33.2,25.6-41.1,14.9-7.5,32.3-7.7,47.1-.3,18.6,9.3,27.9,29.1,25.1,49.4-2.8,19.6-16.2,34.8-35.3,39.9C354.7,239.8,342.5,238.2,330.5,230.7ZM377.2,190c0-12.9-10.5-23.4-23.4-23.4s-23.5,10.5-23.5,23.4,10.5,23.5,23.5,23.5S377.2,203,377.2,190Z"/><polygon points="689.7 235.8 656.4 236.4 624.4 200.7 622 204.3 622.1 236.4 596.8 236.4 596.7 101.4 622.1 101.3 622.1 176.1 654.6 143.2 689.2 143.4 646.6 186.9 689.7 235.8"/><path d="M749.9,204.8l21.6,9.1c-6.6,14.6-19.4,22.6-34.4,24.7s-32.9-3.4-43.9-15.1c-21.3-22.4-16.5-61.8,10.5-76.6,15.1-8.3,34.1-8.8,49.4-.4,18.4,10.1,26.8,31,23.4,51.3l-70.4.1c1.8,10.5,9.9,16.6,18.1,18.2S743.9,214.8,749.9,204.8ZM750.6,178c-3.6-11.8-13.2-16-23-15.8s-18.3,6.4-20.8,16L750.6,178Z"/><path d="M503.1,189.8c0,26.9-21.7,48.6-48.6,48.6s-48.6-21.7-48.6-48.6,21.8-48.6,48.6-48.6S503.1,163,503.1,189.8ZM477.9,189.9c0-13-10.5-23.5-23.5-23.5s-23.4,10.5-23.4,23.5,10.5,23.4,23.4,23.4S477.9,202.8,477.9,189.9Z"/><path d="M809,199c0,9.3,6.4,15.1,15,16.1,6.5-.1,12.5-1.2,19.4-3.1v23.2c-10.8,4.2-22.7,5.6-34.5,2.3-14-4-25.3-16.9-25.4-32.3l-.6-94.3,26.1-.3v31.5s34.5,0,34.5,0v23.4s-34.5.1-34.5.1v33.4Z"/><path d="M553.6,213.7c8.7.3,15.2-4.6,20-11.3l18.6,11c-3.7,8.5-8.9,14.9-17,19.2-19.3,10.5-43.9,5.9-58-11.2-14-16.9-15.5-41-3.5-59.3,10.7-16.3,29.8-23.3,48.7-20,12.7,2.3,23.4,9.5,29.3,21.4l-18.6,13.6c-5.8-8.3-13.6-12.3-23.2-10.6s-15.5,7.8-17.8,17.1C528.4,198,537.5,213.3,553.6,213.7Z"/><g><circle cx="123.9" cy="120.7" r="19.3"/><circle cx="124" cy="256.3" r="19.3"/><circle cx="255.8" cy="120.6" r="19.3"/><circle cx="255.8" cy="210.6" r="19.2"/><circle cx="212.1" cy="165.3" r="19.2"/><circle cx="168.2" cy="210.6" r="19.2"/><path d="M275.4,256.3c0,10.6-8.6,19.2-19.2,19.2s-19.2-8.6-19.2-19.2,8.6-19.3,19.2-19.3S275.4,245.6,275.4,256.3ZM271.4,256.3c0-8.5-6.8-15.3-15.2-15.3s-15.2,6.8-15.2,15.3,6.8,15.2,15.2,15.2S271.4,264.7,271.4,256.3Z"/><path d="M143.1,210.6c0,10.5-8.6,19.1-19.1,19.1s-19.2-8.6-19.2-19.1,8.6-19.2,19.2-19.2S143.1,200,143.1,210.6ZM139.1,210.6c0-8.4-6.8-15.2-15.2-15.2s-15.1,6.8-15.1,15.2,6.8,15.1,15.1,15.1S139.1,219,139.1,210.6Z"/><path d="M231.4,256.3c0,10.6-8.6,19.1-19.2,19.1s-19.1-8.5-19.1-19.1,8.5-19.2,19.1-19.2S231.4,245.7,231.4,256.3ZM227.4,256.3c0-8.4-6.8-15.2-15.2-15.2s-15.2,6.8-15.2,15.2,6.8,15.2,15.2,15.2S227.4,264.7,227.4,256.3Z"/><path d="M231.3,210.6c0,10.5-8.6,19.1-19.1,19.1s-19.1-8.6-19.1-19.1,8.5-19.1,19.1-19.1S231.3,200,231.3,210.6ZM227.3,210.6c0-8.4-6.8-15.2-15.1-15.2s-15.2,6.8-15.2,15.2,6.8,15.1,15.2,15.1S227.3,218.9,227.3,210.6Z"/><path d="M187.4,256.3c0,10.6-8.5,19.1-19.1,19.1s-19.2-8.5-19.2-19.1,8.6-19.2,19.2-19.2S187.4,245.7,187.4,256.3ZM183.5,256.3c0-8.4-6.8-15.2-15.2-15.2s-15.2,6.8-15.2,15.2,6.8,15.2,15.2,15.2S183.5,264.7,183.5,256.3Z"/><path d="M187.4,120.6c0,10.6-8.6,19.2-19.1,19.2s-19.1-8.6-19.1-19.2,8.5-19.1,19.1-19.1S187.4,110.1,187.4,120.6ZM183.4,120.6c0-8.3-6.8-15.1-15.1-15.1s-15.2,6.8-15.2,15.1,6.8,15.2,15.2,15.2S183.4,129,183.4,120.6Z"/><path d="M187.4,165.3c0,10.5-8.6,19.1-19.1,19.1s-19.1-8.6-19.1-19.1,8.5-19.1,19.1-19.1S187.4,154.8,187.4,165.3ZM183.4,165.3c0-8.4-6.8-15.1-15.1-15.1s-15.1,6.7-15.1,15.1,6.7,15.1,15.1,15.1S183.4,173.6,183.4,165.3Z"/><path d="M275.1,165.3c0,10.5-8.6,19.1-19.2,19.1s-19.1-8.6-19.1-19.1,8.5-19.2,19.1-19.2S275.1,154.7,275.1,165.3ZM271.1,165.2c0-8.3-6.8-15.2-15.2-15.2s-15.2,6.9-15.2,15.2,6.8,15.2,15.2,15.2S271.1,173.6,271.1,165.2Z"/><path d="M143.1,165.3c0,10.5-8.6,19.1-19.1,19.1s-19.1-8.6-19.1-19.1,8.5-19.1,19.1-19.1S143.1,154.7,143.1,165.3ZM139.1,165.3c0-8.4-6.8-15.2-15.1-15.2s-15.2,6.8-15.2,15.2,6.8,15.1,15.2,15.1S139.1,173.6,139.1,165.3Z"/><path d="M231.4,120.6c0,10.6-8.6,19.1-19.2,19.1s-19.1-8.5-19.1-19.1,8.6-19.1,19.1-19.1S231.4,110.1,231.4,120.6ZM227.4,120.6c0-8.4-6.8-15.2-15.2-15.2s-15.2,6.8-15.2,15.2,6.8,15.2,15.2,15.2S227.4,129,227.4,120.6Z"/></g></svg></h1>
+  <a class="btn" href="experiments/pocket/">Play &rarr;</a>
+</section>
+
+<section class="stage">
+  <div class="pin">
+    <div class="top">
+      <h2>A drummer to jam with</h2>
+      <p class="copy">Pocket is a drum machine that thinks more like a drummer. Pick a genre, hit play and grab your guitar. It all runs in your browser.</p>
+    </div>
+    <div class="unit"><i class="shade"></i><i class="spill"></i><i class="slab end" style="--n:9"></i><i class="slab" style="--n:8"></i><i class="slab" style="--n:7"></i><i class="slab" style="--n:6"></i><i class="slab" style="--n:5"></i><i class="slab" style="--n:4"></i><i class="slab" style="--n:3"></i><i class="slab" style="--n:2"></i><i class="slab end" style="--n:1"></i><div class="face"><div class="panel"><img src="assets/pocket/machine.webp" alt="Pocket running on a tablet"></div></div><i class="glass"></i></div>
   </div>
 </section>
 
-<!-- ── EXPERIMENTS — add hrefs when live, adjust statuses ── -->
-<a class="exp-row" href="experiments/driftfield.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">01</span>
-  <span>
-    <span class="exp-name">Driftfield</span>
-    <span class="exp-desc">Four playback windows for pulling texture, rhythm and atmosphere out of a recording.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/loops.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">02</span>
-  <span>
-    <span class="exp-name">Loops</span>
-    <span class="exp-desc">A looper drawn as an orrery. Each loop you record becomes an orbit, and they all come back around on the downbeat.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/pocket/" target="_blank" rel="noreferrer">
-  <span class="exp-num">03</span>
-  <span>
-    <span class="exp-name">Pocket</span>
-    <span class="exp-desc">A drummer to jam with. Pick a genre and a vibe, sketch out a song, then play it live.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/lull/" target="_blank" rel="noreferrer">
-  <span class="exp-num">04</span>
-  <span>
-    <span class="exp-name">Lull</span>
-    <span class="exp-desc">A self-playing ambient rack that drifts on its own.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/kerf.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">05</span>
-  <span>
-    <span class="exp-name">Kerf</span>
-    <span class="exp-desc">3D modeling made easier.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/layers.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">06</span>
-  <span>
-    <span class="exp-name">Layers</span>
-    <span class="exp-desc">A looper you can see. Up to eight loops stacked in 3D, recorded live or dropped in as files.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/drone-synth.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">07</span>
-  <span>
-    <span class="exp-name">Drone Synth</span>
-    <span class="exp-desc">A browser-based drone instrument. Slow-moving tones you can leave running for hours. Built with the Web Audio API.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/sample-looper.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">08</span>
-  <span>
-    <span class="exp-name">Sample Looper</span>
-    <span class="exp-desc">An ambient sample looper. Load a sound, stretch it into a bed of texture, layer as you go.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/bionic-reading.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">09</span>
-  <span>
-    <span class="exp-name">Bionic Reading</span>
-    <span class="exp-desc">Paste any text and get a bionic-reading version: bolded anchors that pull your eyes through the words.</span>
-  </span>
-  <span class="exp-status live">Usable</span>
-</a>
-<a class="exp-row" href="experiments/adhd-mute.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">10</span>
-  <span>
-    <span class="exp-name">ADHD Mute</span>
-    <span class="exp-desc">A simple drone for focus. One button, one sound, no decisions.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/project-mgmt.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">11</span>
-  <span>
-    <span class="exp-name">Project Mgmt</span>
-    <span class="exp-desc">Project management software, built the way one designer actually works. Opinionated and personal.</span>
-  </span>
-  <span class="exp-status live">Usable</span>
-</a>
-<a class="exp-row" href="experiments/weight-tracker.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">12</span>
-  <span>
-    <span class="exp-name">Weight Tracker</span>
-    <span class="exp-desc">Numbers in, trend out, zero gamification.</span>
-  </span>
-  <span class="exp-status live">Usable</span>
-</a>
-<a class="exp-row" href="experiments/undertow.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">13</span>
-  <span>
-    <span class="exp-name">Undertow</span>
-    <span class="exp-desc">A generative liquid drum &amp; bass machine.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
-<a class="exp-row" href="experiments/slow-air.html" target="_blank" rel="noreferrer">
-  <span class="exp-num">14</span>
-  <span>
-    <span class="exp-name">Slow Air</span>
-    <span class="exp-desc">A relaxing low-poly flight game. Rings, balloons, a fresh world whenever you want one, and no score.</span>
-  </span>
-  <span class="exp-status live">Playable</span>
-</a>
+<section class="shot scrub vibe" data-press="vibe">
+  <div class="view">
+    <div class="cam">
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/vibe-p-00.webp"><img src="assets/pocket/vibe-d-00.webp" alt="Vibe keys in the dark, one lit" loading="lazy"></picture>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="words">
+      <h2>Pick a vibe</h2>
+      <div><p class="copy">Seventeen genres, from midwest emo to bossa nova, and each vibe key changes how hard the drummer leans in. Want something in between? Dial in your own.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="shot scrub song" data-frames="5">
+  <div class="view">
+    <div class="cam">
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/song-p-0.webp"><img src="assets/pocket/song-d-0.webp" alt="The song display, playing from verse to chorus" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/song-p-1.webp"><img src="assets/pocket/song-d-1.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/song-p-2.webp"><img src="assets/pocket/song-d-2.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/song-p-3.webp"><img src="assets/pocket/song-d-3.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/song-p-4.webp"><img src="assets/pocket/song-d-4.webp" alt="" loading="lazy"></picture>
+      <svg class="bar d" viewBox="0 0 2000 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon fill="#d5dcc4"/></svg><svg class="bar p" viewBox="0 0 900 1600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon fill="#d5dcc4"/></svg>
+    </div>
+    <div class="words">
+      <h2>Sketch a song</h2>
+      <div><p class="copy">Line up verses, choruses and bridges, give each one its own feel, and let Pocket play the whole thing while you work out your part.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="shot scrub live" data-press="live">
+  <div class="view">
+    <div class="cam">
+      <picture><source media="(max-width: 760px)" srcset="assets/pocket/live-p-00.webp"><img src="assets/pocket/live-d-00.webp" alt="Performance keys in the dark, one lit" loading="lazy"></picture>
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="words">
+      <h2>Play it live</h2>
+      <div><p class="copy">Call for a fill, strip it back to just the kick, or drop into a break, all while the song keeps rolling.</p>
+      <a class="btn" href="experiments/pocket/">Play &rarr;</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="lab">
+  <h2>Even if you fall flat on your face, at least <span>you're moving forward</span></h2>
+  <form id="lab" autocomplete="off">
+    <label for="pw">More in the lab</label>
+    <div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="off"><button class="btn" type="submit">Open</button></div>
+    <output id="msg" for="pw"></output>
+  </form>
+  <div id="shelf" hidden></div>
+</section>
+</main>
 
 <footer>
   <span>© 2026 WES WEBB · IAMWESWEBB.COM</span>
   <span><a href="https://www.instagram.com/iamweswebb/" target="_blank" rel="noreferrer">INSTAGRAM</a> · <a href="mailto:iamweswebb@gmail.com">EMAIL</a> · NASHVILLE, TN</span>
 </footer>
-</div>
+<script src="assets/lab.js"></script>
+<script>
+{
+  const hero = document.querySelector('.hero'), stage = document.querySelector('.stage'), song = document.querySelector('.song');
+  const clamp = v => Math.min(1, Math.max(0, v)), ease = v => 1 - (1 - v) ** 3;
+
+  /* song progress bar: drawn on the machine's surface, through the same camera as the photo */
+  const cams = { d: [[3.45545, -0.475778, -199.585], [-0.220688, 1.57028, 305.412], [0.0001325, -0.000942788, 1.0]], p: [[1.02844, 1.31887, -129.397], [-0.960455, 0.600159, 890.753], [0.000326549, -0.00020405, 1.0]] };
+  const slots = [[38, 147, 150, 165], [166, 147, 150, 293], [294, 147, 150, 421], [422, 147, 150, 549], [551, 146, 149, 677]];   /* left, top, bottom, right of the bar in each song block */
+  const bars = ['d', 'p'].map(v => [cams[v], document.querySelector('.bar.' + v + ' polygon')]);
+  const setBar = (i, f) => {
+    const [l, t, b, r] = slots[i], x = l + (r - l - 2) * f;
+    for (const [m, poly] of bars) poly.setAttribute('points', [[l, t], [x, t], [x, b], [l, b]].map(([X, Y]) => {
+      const w = m[2][0] * X + m[2][1] * Y + m[2][2];
+      return ((m[0][0] * X + m[0][1] * Y + m[0][2]) / w).toFixed(1) + ',' + ((m[1][0] * X + m[1][1] * Y + m[1][2]) / w).toFixed(1);
+    }).join(' '));
+  };
+  setBar(0, .4);
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    /* key presses: 5 keys, 4 frames each (down, further, bottom out and light up, latch). Scroll picks the key, the click plays in real time. */
+    const PER = 4, LAST = 20, phone = matchMedia('(max-width: 760px)');
+    const presses = [...document.querySelectorAll('[data-press]')].map(el => {
+      const c = el.querySelector('canvas'), g = c.getContext('2d');
+      let frames = [], at = 0, goal = 0, timer = 0, shown = -1;
+      const draw = () => { const f = frames[at]; if (at === shown || !f || !f.complete || !f.naturalWidth) return; if (c.width !== f.naturalWidth) { c.width = f.naturalWidth; c.height = f.naturalHeight; } g.drawImage(f, 0, 0); shown = at; };
+      const tick = () => { timer = 0; if (at === goal) return; at += Math.sign(goal - at); draw(); timer = setTimeout(tick, Math.abs(goal - at) > PER ? 24 : 48); };
+      const load = () => { shown = -1; const v = phone.matches ? 'p' : 'd';
+        frames = Array.from({ length: LAST + 1 }, (_, k) => { const f = new Image(); f.onload = () => { if (k === at) draw(); }; f.src = 'assets/pocket/' + el.dataset.press + '-' + v + '-' + String(k).padStart(2, '0') + '.webp'; return f; }); };
+      const near = new IntersectionObserver(e => { if (e[0].isIntersecting) { near.disconnect(); load(); phone.addEventListener('change', load); } }, { rootMargin: '150% 0px' });
+      near.observe(el);
+      return { el, goal: n => { goal = n * PER; if (!timer && at !== goal) tick(); } };
+    });
+    let queued = false;
+    const frame = () => {
+      queued = false;
+      const h = innerHeight;
+      hero.style.setProperty('--y', (scrollY / h).toFixed(4));
+      const r = stage.getBoundingClientRect(), t = clamp((h * .45 - r.top) / (r.height - h * .7));
+      stage.style.setProperty('--p', ease(clamp(t / .62)).toFixed(4));
+      stage.style.setProperty('--l', clamp((t - .56) / .14).toFixed(3));
+      stage.style.setProperty('--g', clamp((t - .3) / .7).toFixed(4));   /* glare keeps travelling after it lands */
+      stage.style.setProperty('--t', clamp((t - .6) / .16).toFixed(3));
+      const along = x => { const q = x.getBoundingClientRect(); return q.bottom < 0 || q.top > h ? null : clamp((h * .25 - q.top) / (q.height - h * .85)); };
+      const a = along(song);
+      if (a !== null) { const u = Math.min(a * 5, 4.999), i = Math.floor(u); song.querySelectorAll('picture').forEach((e, k) => e.classList.toggle('in', k <= i)); setBar(i, u - i); }
+      for (const p of presses) { const v = along(p.el); if (v !== null) p.goal(Math.min(5, Math.floor(v * 5.6 + .35))); }
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); frame();
+  }
+  /* the lab: one password reveals the list below and opens every locked app */
+  const LIST = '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';
+  const form = document.getElementById('lab'), pw = document.getElementById('pw'), msg = document.getElementById('msg'), shelf = document.getElementById('shelf');
+  const reveal = async key => {
+    const list = JSON.parse(new TextDecoder().decode(await Lab.open(key, Lab.bytes(LIST))));
+    shelf.replaceChildren(...list.map(([href, name, about]) => {
+      const a = document.createElement('a'), n = document.createElement('strong'), d = document.createElement('span');
+      a.href = href; a.target = '_blank'; a.rel = 'noreferrer'; n.textContent = name; d.textContent = about; a.append(n, d); return a;
+    }));
+    const lock = document.createElement('button'); lock.id = 'relock'; lock.type = 'button'; lock.textContent = 'Lock this device';
+    lock.onclick = () => { Lab.forget(); shelf.hidden = true; shelf.replaceChildren(); form.hidden = false; };
+    shelf.append(lock); shelf.hidden = false; form.hidden = true; msg.textContent = '';
+  };
+  pw.addEventListener('input', () => { msg.textContent = ''; });
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault(); if (!pw.value) return pw.focus();
+    msg.textContent = 'Checking'; const key = await Lab.unlock(pw.value).catch(() => null); pw.value = '';
+    if (key) reveal(key); else msg.textContent = 'Nope.';
+  });
+  Lab.saved().then(key => key && reveal(key)).catch(() => Lab.forget());
+}
+</script>
 <script src="assets/transition.js"></script>
 </body>
 </html>

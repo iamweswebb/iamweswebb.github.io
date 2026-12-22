@@ -3,122 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bionic Reading</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;700&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<title>The lab · iamweswebb</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--paper:#E6E0D2;--card:#F3EFE6;--edge:#D2CBBB;--ink:#1A1814;--dim:#8C8578;--off:#CDC6B6}
-body{background:var(--paper);color:var(--ink);font-family:"Inter Tight",system-ui,sans-serif;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
-.view{display:none}.view.active{display:block}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:680px;margin:0 auto;padding:7vh 24px 60px}
-h1{font:300 clamp(56px,11vw,88px)/.9 "Antonio","Arial Narrow",sans-serif;letter-spacing:.005em;text-transform:lowercase;padding-bottom:16px;border-bottom:1px solid var(--edge);margin-bottom:28px}
-h1 b{font-weight:700}
-.lbl{display:flex;align-items:center;gap:14px;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.2em;margin-bottom:12px}
-.lbl b{font-weight:500}
-.lbl canvas{margin-left:auto;width:76px;height:17px;display:block}
-textarea{display:block;width:100%;min-height:40vh;padding:20px 22px;font:400 19px/1.65 "Inter Tight",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--edge);border-radius:5px;resize:vertical;outline:none}
-textarea:focus{border-color:var(--ink)}
-textarea::placeholder{color:var(--dim);opacity:.8}
-.go{margin-top:16px;width:100%;height:58px;font:500 13px "IBM Plex Mono",monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--card);background:var(--ink);border:0;border-radius:5px;cursor:pointer;transition:opacity .15s}
-.go:hover{opacity:.88}
-.go:active{opacity:.75}
-.hint{margin-top:18px;font:400 10px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);text-align:center}
-.bar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;background:linear-gradient(to bottom,var(--paper) 65%,rgba(230,224,210,0));z-index:10}
-.bar button{flex:none;font:400 11px "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;background:var(--card);border:1px solid var(--edge);border-radius:5px;padding:0 18px;height:44px;color:var(--ink);cursor:pointer;transition:border-color .15s}
-.bar button:hover{border-color:var(--ink)}
-.bar button.done{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.bar canvas{flex:1;max-width:360px;height:10px;display:block}
-.page{max-width:34em;margin:0 auto;padding:110px 24px 30vh}
-.page p{font:300 21px/1.75 "Inter Tight",system-ui,sans-serif;margin-bottom:1.2em;text-wrap:pretty}
-.page b{font-weight:600}
-@media(max-width:600px){.page p{font-size:19px}.wrap{padding-top:5vh}.bar{gap:10px;padding:14px 14px}.bar button{padding:0 12px}}
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 28px; padding: 24px; background: #080608; color: #e8e0d4; font: 400 16px 'JetBrains Mono', ui-monospace, Menlo, monospace; }
+  form { display: flex; gap: 10px; width: min(420px, 88vw); } form[hidden] { display: none; }
+  input { flex: 1; min-width: 0; height: 58px; padding: 0 18px; background: transparent; border: 1px solid rgba(232,224,212,0.28); border-radius: 2px; color: inherit; font: inherit; }
+  input:focus { outline: none; border-color: #e2007a; }
+  button { height: 58px; padding: 0 28px; background: #e2007a; border: 0; border-radius: 2px; color: #fff; font: 500 14px 'JetBrains Mono', ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #e8e0d4; outline-offset: 3px; }
+  output { min-height: 22px; font-size: 13px; color: rgba(232,224,212,0.7); }
 </style>
 </head>
 <body>
-
-<div class="view active" id="inputView">
-  <div class="wrap">
-    <h1><b>bio</b>nic <b>rea</b>ding</h1>
-    <div class="lbl"><b>01</b>TEXT<canvas id="wc" aria-hidden="true"></canvas><span class="sr" id="wcText" aria-live="polite">0 words</span></div>
-    <textarea id="inputText" placeholder="Paste anything"></textarea>
-    <button class="go" onclick="convert()">Read it</button>
-  </div>
-</div>
-
-<div class="view" id="readView">
-  <div class="bar">
-    <button onclick="backToInput()">New text</button>
-    <canvas id="prog" aria-hidden="true"></canvas>
-    <button id="copyBtn" onclick="copyResult()">Copy</button>
-  </div>
-  <div class="page" id="output"></div>
-</div>
-
-<script>
-const DMF={'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','11110','00001','00001','10001','01110'],'6':['00110','01000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00010','01100'],
-':':['0','0','1','0','1','0','0'],'-':['000','000','000','111','000','000','000'],'#':['01010','01010','11111','01010','11111','01010','01010'],'b':['10000','10000','10110','11001','10001','10001','11110'],
-'A':['01110','10001','10001','11111','10001','10001','10001'],'B':['11110','10001','10001','11110','10001','10001','11110'],'C':['01110','10001','10000','10000','10000','10001','01110'],'D':['11100','10010','10001','10001','10001','10010','11100'],'E':['11111','10000','10000','11110','10000','10000','11111'],'F':['11111','10000','10000','11110','10000','10000','10000'],'G':['01110','10001','10000','10111','10001','10001','01111'],' ':['000','000','000','000','000','000','000']};
-const dmG=ch=>DMF[ch]||DMF[ch.toUpperCase()]||DMF[' '];
-function dmWidth(str,p){let w=0;for(const ch of str)w+=(dmG(ch)[0].length+1)*p;return w-p}
-function dmDraw(x,str,x0,y0,p,r,on,off){let cx0=x0;
- x.fillStyle=on;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='1'){const px=cx0+i*p+r,py=y0+j*p+r;x.moveTo(px+r,py);x.arc(px,py,r,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill();
- if(off){cx0=x0;x.fillStyle=off;x.beginPath();for(const ch of str){const g=dmG(ch);g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='0'){const px=cx0+i*p+r,py=y0+j*p+r,rr=r*.42;x.moveTo(px+rr,py);x.arc(px,py,rr,0,6.2832)}});cx0+=(g[0].length+1)*p}x.fill()}
-}
-
-const INK='#1A1814',DIM='#8C8578',OFF='#CDC6B6';
-function fit(c){const d=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,W,H]}
-// word count: four dot-matrix digits, unused places stay as dim dots
-function drawCount(){const c=document.getElementById('wc');const v=document.getElementById('inputText').value.trim();const n=v?v.split(/\s+/).length:0;
- const [x,W,H]=fit(c),p=2.4,r=p*.42,s=String(Math.min(9999,n)).padStart(4,'0'),lead=n?4-String(Math.min(9999,n)).length:3;x.clearRect(0,0,W,H);
- let x0=W-dmWidth(s,p);for(let i=0;i<4;i++){const ch=s[i];dmDraw(x,ch,x0,(H-7*p)/2,p,r,i<lead?OFF:INK,OFF);x0+=(dmG(ch)[0].length+1)*p}
- document.getElementById('wcText').textContent=n+(n===1?' word':' words')}
-// reading progress: a row of dots that fills as you scroll
-function drawProg(){const c=document.getElementById('prog');if(!c.clientWidth)return;const [x,W,H]=fit(c),P=8,N=Math.max(8,Math.floor((W-4)/P)+1),x0=(W-(N-1)*P)/2,cy=H/2;
- const m=document.documentElement.scrollHeight-innerHeight,v=m>0?Math.min(1,scrollY/m):1;x.clearRect(0,0,W,H);
- for(let i=0;i<N;i++){const on=i/(N-1)<=v+.001;x.fillStyle=on?INK:OFF;x.beginPath();x.arc(x0+i*P,cy,on?2.6:1.4,0,6.2832);x.fill()}}
-addEventListener('scroll',drawProg,{passive:true});addEventListener('resize',()=>{drawProg();drawCount()});
-
-function bionicWord(word){
-  if(!word) return '';
-  const m = word.match(/^(\W*)([\w'’-]+)(\W*)$/u);
-  if(!m) return word;
-  const [,pre,core,post] = m;
-  const n = core.length===1 ? 1 : Math.ceil(core.length/2);
-  return pre+'<b>'+core.slice(0,n)+'</b>'+core.slice(n)+post;
-}
-function convert(){
-  const raw = document.getElementById('inputText').value.trim();
-  if(!raw) return;
-  const html = raw.split(/\n\s*\n/).map(par =>
-    '<p>'+par.split(/\s+/).map(bionicWord).join(' ')+'</p>'
-  ).join('');
-  document.getElementById('output').innerHTML = html;
-  document.getElementById('inputView').classList.remove('active');
-  document.getElementById('readView').classList.add('active');
-  window.scrollTo(0,0);requestAnimationFrame(drawProg);
-}
-function backToInput(){
-  document.getElementById('readView').classList.remove('active');
-  document.getElementById('inputView').classList.add('active');
-}
-async function copyResult(){
-  const out = document.getElementById('output');
-  const btn = document.getElementById('copyBtn');
-  try{
-    const html = new Blob([out.innerHTML],{type:'text/html'});
-    const text = new Blob([out.innerText],{type:'text/plain'});
-    await navigator.clipboard.write([new ClipboardItem({'text/html':html,'text/plain':text})]);
-  }catch(e){
-    try{ await navigator.clipboard.writeText(out.innerText); }catch(e2){}
-  }
-  btn.textContent = 'Copied'; btn.classList.add('done');
-  setTimeout(()=>{ btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
-}
-document.getElementById('inputText').addEventListener('input',drawCount);
-requestAnimationFrame(drawCount);
-</script>
+<a href="/experiments.html" aria-label="iamweswebb"><svg width="48" height="32" viewBox="0 0 240 160" fill="#e8e0d4"><path d="M0 0h26v160H0zM42 75h26v85H42zM84 0h26v160H84zM126 0h26v160h-26zM168 75h26v85h-26zM210 0h26v160h-26z"/></svg></a>
+<form hidden><input type="password" aria-label="Password" placeholder="Password" autocomplete="off"><button>Open</button></form>
+<output></output>
+<script src="/assets/lab.js"></script>
+<script>Lab.gate('bionic-reading.lab');</script>
 </body>
 </html>
