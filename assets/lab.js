@@ -8,6 +8,36 @@
   const asKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
   /* first 12 bytes of every locked file are its nonce */
   const open = async (key, data) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12)));
+  /* Swap the app into this page. Not document.write: that leaves browsers unable to hold on to a drag (knobs, sliders, keys). */
+  const show = async html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html'), root = document.documentElement;
+    const scripts = [...doc.querySelectorAll('script')].filter(s => !s.closest('template'));
+    for (const a of [...root.attributes]) root.removeAttribute(a.name);
+    for (const a of doc.documentElement.attributes) root.setAttribute(a.name, a.value);
+    root.replaceChild(document.adoptNode(doc.head), document.head);
+    root.replaceChild(document.adoptNode(doc.body), document.body);
+    /* styles first, so the app measures a finished layout */
+    await Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map(l => l.sheet ? 0 : new Promise(ok => { l.onload = l.onerror = ok; setTimeout(ok, 3000); })));
+    /* scripts that arrive this way don't run by themselves: replace each with a live copy, in order */
+    const runs = s => !s.type || /^(module|(text|application)\/(java|ecma)script)$/i.test(s.type);
+    const later = [];
+    const run = old => new Promise(ok => {
+      const s = document.createElement('script'); for (const a of old.attributes) s.setAttribute(a.name, a.value);
+      s.textContent = old.textContent; const wait = s.src || s.type === 'module';
+      if (wait) { if (!old.hasAttribute('async')) s.async = false; s.onload = s.onerror = ok; }
+      old.replaceWith(s); if (!wait || old.hasAttribute('async')) ok();
+    });
+    for (const s of scripts) { if (s.type === 'importmap') await Promise.race([run(s), 0]); else if (runs(s)) { if (s.type === 'module' || (s.defer && s.src)) later.push(s); else await run(s); } }
+    for (const s of later) await run(s);
+    document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); window.dispatchEvent(new Event('load')); window.dispatchEvent(new Event('resize'));
+  };
+  /* Driftfield once had an offline helper that kept serving old copies. Clear it out wherever it's still installed. */
+  const tidy = async () => {
+    try {
+      for (const g of await navigator.serviceWorker.getRegistrations()) if (g.scope.endsWith('/experiments/driftfield/')) await g.unregister();
+      for (const k of await caches.keys()) if (k.startsWith('driftfield-')) await caches.delete(k);
+    } catch (e) {}
+  };
   const Lab = {
     bytes, open,
     async saved() { try { const k = localStorage.getItem(STORE); return k ? await asKey(bytes(k)) : null; } catch (e) { return null; } },
@@ -24,9 +54,10 @@
       const form = document.querySelector('form'), pw = form.querySelector('input'), msg = document.querySelector('output');
       const run = async key => {
         form.hidden = true; msg.textContent = 'Loading';
-        const r = await fetch(file); if (!r.ok) throw new Error('missing');
+        await tidy();
+        const r = await fetch(file, { cache: 'no-cache' }); if (!r.ok) throw new Error('missing');
         const html = new TextDecoder().decode(await open(key, new Uint8Array(await r.arrayBuffer())));
-        delete window.Lab; document.open(); document.write(html); document.close();
+        delete window.Lab; await show(html);
       };
       const fail = () => { form.hidden = false; msg.textContent = 'That didn\u2019t load. Try again.'; };
       form.addEventListener('submit', async e => {
