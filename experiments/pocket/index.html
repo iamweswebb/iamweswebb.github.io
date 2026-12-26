@@ -838,6 +838,8 @@ const G_LIST=[
   presets:[['Ballad',.15,.15],['Brushes',.25,.3],['Medium Swing',.45,.45],['Bebop',.65,.8],['Burnin',.9,.9]]},
  {id:'funk',name:'Funk',fam:'Groove',bpm:100,tk:[[0,'hat']],dens:[[0,8],[.3,16]],sync:.9,ghost:.8,open:.6,fills:['linear'],perc:'tamb',percAt:.6,
   presets:[['Pocket',.4,.4],['Ghost Notes',.45,.75],['Strut',.6,.55],['Breakbeat',.75,.85],['Full Band',.9,.8]]},
+ {id:'fastfunk',name:'Fast funk',fam:'Groove',bpm:142,play:true,tk:[[0,'hat'],[.88,'open']],dens:[[0,8],[.6,16]],sync:.9,ghost:.8,open:.5,fills:['hits','hits','linear'],
+  presets:[['Low Key',.2,.15],['Tight',.5,.4],['Trade Fours',.62,.6],['Full',.76,.8],['Flat Out',.96,.96]]},
  {id:'disco',name:'Disco / French touch',fam:'Groove',bpm:122,kick:'four',snare:'clap',tk:[[0,'hatoff']],dens:[[0,8],[.5,16]],sync:.1,ghost:0,fills:['disco'],perc:'shaker',percAt:.4,
   presets:[['Lounge',.3,.2],['Discotheque',.6,.4],['Filter House',.7,.6],['Peak Time',.9,.6],['Robot',.85,.9]]},
  {id:'boombap',name:'Boom bap',fam:'Groove',bpm:90,swing:.55,kick:'hiphop',tk:[[0,'hat']],dens:[[0,8],[.6,16]],ghost:.2,open:.25,lay:.014,fills:['flam'],
@@ -848,6 +850,22 @@ const G_LIST=[
 const GMAP={};G_LIST.forEach(g=>{GMAP[g.id]=Object.assign({},GD,g)});
 const HH=[[0,10],[0,7,10],[0,3,10],[0,6,10],[0,7,9,10],[0,3,8,10,11],[0,2,7,10,14]];
 const HH_HALF=[[0,10],[0,3,10],[0,6,11],[0,7,13],[0,3,6,11,14]];
+/* A played groove: [step, level, how busy the pad has to be before it joins in].
+   tight and full are the same kick figure; full adds the pickup into the bar, the accent after 1 and off-beat cymbals */
+const PLAY={
+ tight:{kick:[[0,.9,0],[2,.75,.2],[5,.78,0],[8,.62,.3],[10,.72,0],[13,.74,.12]],snare:[[4,.95,0],[12,.95,0]],ghost:[[7,.18,.25],[9,.27,.2],[3,.12,.45]],
+  hhc:[[0,.6,0],[2,.4,0],[4,.5,0],[6,.55,0],[8,.4,0],[10,.46,0],[12,.5,0],[14,.42,0]],hho:[]},
+ full:{kick:[[0,.95,0],[2,.75,0],[5,.72,0],[8,.85,0],[10,.64,0],[13,.75,0],[15,.7,0]],snare:[[1,.62,0],[4,.95,0],[12,.95,0]],ghost:[[6,.16,0],[7,.26,0],[9,.32,0],[3,.14,.88],[11,.18,.88],[14,.2,.92]],
+  hhc:[[4,.45,0],[7,.36,0],[9,.26,0],[11,.55,0],[13,.5,0]],hho:[[1,.5,0],[15,.62,0]]}
+};
+// low on the busy axis: tight. High: full. In between he trades, four bars of each
+function playPart(C,bar){return PLAY[C<.5?'tight':C>.7?'full':(Math.floor(bar/4)%2?'full':'tight')]}
+// the same figure at the section's feel: half time spreads one bar over two, double time keeps the even steps and plays them twice
+function playSteps(list,feel,bar){
+ if(feel==='half') return list.map(x=>[x[0]*2-(bar%2)*16,x[1],x[2]]).filter(x=>x[0]>=0&&x[0]<16);
+ if(feel==='double'){const e=list.filter(x=>x[0]%2===0).map(x=>[x[0]/2,x[1],x[2]]);return e.concat(e.map(x=>[x[0]+8,x[1],x[2]]))}
+ return list;
+}
 const KEEP_TK={jazz:1,flam:1,disco:1},KEEP_GROOVE={flam:1,disco:1};
 
 const TYPES={Intro:{c:'#9DB0D8',p:0,bars:4},Verse:{c:'#BFE0CF',p:1,bars:8},Pre:{c:'#F4C6C6',p:2,bars:4,build:true},Chorus:{c:'#F7B58C',p:3,bars:8,crash:true},Bridge:{c:'#C9BEE6',p:2,bars:8,feel:'half',crash:true},Breakdown:{c:'#E9A3A3',p:3,bars:4,feel:'half',crash:true},Solo:{c:'#A8D4C9',p:4,bars:8,crash:true},Outro:{c:'#D5DBE3',p:3,bars:4,crash:true}};
@@ -880,8 +898,9 @@ function buildBar(song,S,barInSec,endInfo,entering,opt){
  const seed=((S.seed||1)+(barInSec%phrase)*7919+(song.seed||0))>>>0;
  const tk=S.tk==='auto'?ladder(G.tk,I):S.tk;
  const rnd=Math.random;
- const pickKind=()=>{if(S.build&&endInfo) return 'snare';let k=G.fills[Math.floor(rnd()*G.fills.length)];if(k==='metal'&&I<.5) k='toms';return k};
- const planFill=(kind,size)=>{let n=size<.3?1:size<.65?2:size<.95?Math.max(2,Math.ceil(pulses.length/2)):pulses.length;if(kind==='flam') n=1;n=clamp(n,1,pulses.length);return {kind:kind,from:pulses[pulses.length-n].st}};
+ const play=!!G.play&&m.key==='4/4';
+ const pickKind=()=>{if(S.build&&endInfo) return 'snare';if(play&&opt.fillFrom==null) return 'hits';let k=G.fills[Math.floor(rnd()*G.fills.length)];if(k==='metal'&&I<.5) k='toms';if(k==='hits'&&!play) k='linear';return k};
+ const planFill=(kind,size)=>{if(kind==='hits') return {kind:kind,from:10};let n=size<.3?1:size<.65?2:size<.95?Math.max(2,Math.ceil(pulses.length/2)):pulses.length;if(kind==='flam') n=1;n=clamp(n,1,pulses.length);return {kind:kind,from:pulses[pulses.length-n].st}};
  let fill=null,breakFrom=null;
  if(opt.fillFrom!=null){fill={kind:pickKind(),from:opt.fillFrom}}
  else if(endInfo){
@@ -890,10 +909,11 @@ function buildBar(song,S,barInSec,endInfo,entering,opt){
   if(S.end==='break') breakFrom=pulses[pulses.length-1].st;
   else if(S.end!=='none'&&(S.fills>0||S.end==='big')) fill=planFill(pickKind(),S.fills*(.35+.65*C)+(big?.45:0));
  } else if(!opt.noFill&&S.fills>.25&&barInSec>0){
-  if(barInSec%8===7&&rnd()<S.fills*.8) fill=planFill(pickKind(),S.fills*C*.6);
+  if(play){if(barInSec%4===3) fill=planFill(pickKind(),0)}
+  else if(barInSec%8===7&&rnd()<S.fills*.8) fill=planFill(pickKind(),S.fills*C*.6);
   else if(barInSec%4===3&&rnd()<(S.fills-.25)*C*.8) fill=planFill(pickKind(),0);
  }
- const o={G:G,S:S,m:m,pulses:pulses,roles:rolesFor(m,S.feel),I:I,C:C,seed:seed,tk:tk,fill:fill,breakFrom:breakFrom,crashIn:(entering&&S.crash)||!!opt.crash,barInSec:barInSec,parts:S.parts,feel:S.feel};
+ const o={G:G,S:S,m:m,pulses:pulses,roles:rolesFor(m,S.feel),I:I,C:C,seed:seed,tk:tk,fill:fill,breakFrom:breakFrom,crashIn:(entering&&S.crash)||!!opt.crash,barInSec:barInSec,parts:S.parts,feel:S.feel,play:play?playPart(C,barInSec):null};
  return {hits:genBar(o),steps:m.steps,pulses:pulses,posIn:m.posIn,lenIn:m.lenIn,meter:m.key,gen:o};
 }
 
@@ -911,9 +931,12 @@ function genBar(o){
  const pStart={};pulses.forEach(p=>pStart[p.st]=1);
  const lp=pulses[pulses.length-1];
  const blast=G.blast&&I>.85&&C>.85&&feel!=='half';
- const ks=parts.ks;
+ const ks=parts.ks,pl=o.play;
+ const put=(list,slot,end,f)=>playSteps(list,feel,o.barInSec).forEach(x=>{if(x[0]<end&&C>=x[2]) add(x[0],slot,f(x[1]))});
+ const loud=v=>v*(.6+.4*I);
  /* kick */
- if(ks){
+ if(ks&&pl) put(pl.kick,'kick',gEnd,v=>Math.min(1,v*(.74+.3*I)));
+ else if(ks){
   if(blast){for(let s=0;s<gEnd;s+=2) add(s,'kick',.85)}
   else if(G.kick==='hiphop'&&m.key==='4/4'&&feel!=='double'){
    const P=feel==='half'?HH_HALF:HH;const n=clamp(Math.round(2+C*(P.length-2)),1,P.length);const pat=P[Math.floor(core()*n)];
@@ -941,7 +964,8 @@ function genBar(o){
  }
  /* snare */
  const bb=[];
- if(ks){
+ if(ks&&pl){put(pl.snare,'snare',gEnd,v=>v*(.7+.3*I));put(pl.ghost,'snare',gEnd,v=>v*(.75+.35*I)*(.8+.4*rng()))}
+ else if(ks){
   if(blast){for(let s=1;s<gEnd;s+=2) add(s,'snare',.78)}
   else if(G.snare==='bossa'){
    const pos=m.key==='4/4'?(o.barInSec%2===0?[0,6,12]:[4,10]):pulses.filter((p,i)=>roles[i]==='B').map(p=>p.st);
@@ -969,6 +993,10 @@ function genBar(o){
  const acc=s=>pStart[s]?1:(m.posIn[s]%2===0?.7:.48);
  const base=.42+.58*I;
  if(tk==='tom'){if(parts.toms) for(let s=0;s<tEnd;s+=2) add(s,'tomL',base*acc(s)*.85)}
+ else if(cym&&pl&&tk!=='crash'){
+  const main={open:'hho',ride:'ride'}[tk]||'hhc';
+  put(pl.hhc,main,tEnd,v=>loud(v)*(.9+.1*rng())*(main==='hho'?.85:1));put(pl.hho,main==='ride'?'bell':'hho',tEnd,loud);
+ }
  else if(cym){
   switch(tk){
    case 'hat':{
@@ -1002,7 +1030,7 @@ function genBar(o){
  if(fill){
   if(fill.kind==='flam') del(x=>x.s>=steps-2&&(x.slot==='snare'||x.slot==='kick'));
   genFill(fill.kind,fill.from,steps,o,add,pStart);
- } else if(ks&&!blast&&rng()<.12*C){const s=lp.st+3;if(s<gEnd&&!at(s,['kick','snare'])) add(s,'kick',.55)}
+ } else if(ks&&!pl&&!blast&&rng()<.12*C){const s=lp.st+3;if(s<gEnd&&!at(s,['kick','snare'])) add(s,'kick',.55)}
  return H;
 }
 
@@ -1011,6 +1039,10 @@ function genFill(kind,from,to,o,add,pStart){
  if(!o.parts.ks&&!toms) return;
  const T=v=>(!toms&&v.charAt(0)==='t')?'snare':v;
  switch(kind){
+  case 'hits':{if(from<10) genFill('linear',from,10,o,add,pStart);
+   [[10,.8],[12,.88],[14,.95]].forEach(x=>{if(x[0]<from) return;add(x[0],'kick',x[1]*dyn);add(x[0],'snare',x[1]*dyn);if(toms) add(x[0],'tomL',x[1]*.9*dyn);if(o.parts.cym&&I>.45&&x[0]>10) add(x[0],'crash',.55*dyn)});
+   if(C>.35&&to>15) add(15,'snare',.55*dyn);
+   break}
   case 'toms':case 'metal':{
    const step=(C<.3&&len>=4)?2:1,n=Math.ceil(len/step);
    const vs=toms?(len<=4?['tomH','tomM','tomL']:['snare','tomH','tomM','tomL']):['snare'];
@@ -1076,7 +1108,7 @@ class Performer{
 
 /* ============ audio ============ */
 const LOOK=0.15;
-const BUILD='2026.12.25';
+const BUILD='2026.12.26';
 const E={ctx:null,master:null,playing:false,cur:null,timer:null,perf:null,openRef:{cur:null},live:[],vis:[],nextStart:0,ending:false,stopTime:0};
 const KIT={name:'Synth',slots:{},vol:{},tune:{}};
 const kitBuf={},synthBuf={};
