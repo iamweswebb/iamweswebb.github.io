@@ -95,6 +95,15 @@
     background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,0.03) 36%, rgba(255,255,255,0.25) 44%, rgba(255,255,255,0.15) 49.7%, transparent 50%, transparent 52.5%, rgba(255,255,255,0.15) 52.9%, rgba(255,255,255,0.04) 56.5%, transparent 57%); }
   .glass::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(200deg, rgba(255,120,190,0.13) 0%, transparent 26%), linear-gradient(20deg, transparent 70%, rgba(255,255,255,0.07) 100%); box-shadow: inset -1px 1px 1px rgba(255,150,205,0.5); }
 
+  /* The Salvaged Sun */
+  .sun { height: 360vh; }
+  .sun .cam picture + picture img { transition: opacity 0.7s ease; }
+  .sun .cam img { transform: scale(1.02); }
+  .sun .words { grid-template-columns: minmax(0, 420px); justify-content: end; gap: 26px; }
+  .sun .view::after { background: linear-gradient(to bottom, rgba(8,6,8,0.8) 0%, transparent 15%, transparent 55%, rgba(8,6,8,0.75) 100%), radial-gradient(90% 95% at 100% 100%, rgba(8,6,8,0.88) 0%, rgba(8,6,8,0.6) 38%, transparent 70%); }
+  .sun h2 { font-size: 0; line-height: 0; margin: 0; }
+  .sun h2 img { display: block; width: 100%; height: auto; filter: drop-shadow(0 2px 26px rgba(8,6,8,0.75)); }
+
   .lab { padding: 110px 52px; border-bottom: 1px solid rgba(232,224,212,0.08); display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px 80px; align-items: end; }
   .lab h2 { font-size: clamp(34px, 4.6vw, 76px); line-height: 1.04; }
   .lab h2 span { color: #e2007a; }
@@ -131,6 +140,7 @@
     .stage { height: 260vh; }
     .stage h2 { font-size: 17.5vw; }
     .unit { width: 92vw; --r: 3.4vw; }
+    .sun { height: 300vh; } .sun .words { grid-template-columns: minmax(0, 1fr); gap: 14px; } .sun .view::after { background: linear-gradient(to bottom, rgba(8,6,8,0.8) 0%, transparent 15%, transparent 40%, rgba(8,6,8,0.9) 100%); } .sun h2 { font-size: 0; } .sun h2 img { width: 72vw; }
     .lab { grid-template-columns: minmax(0,1fr); padding: 72px 20px; gap: 44px; }
     .lab h2 { font-size: 9.6vw; }
     .lab .btn { width: auto; }
@@ -216,6 +226,21 @@
   </div>
 </section>
 
+<section class="shot scrub sun">
+  <div class="view">
+    <div class="cam">
+      <picture><source media="(max-width: 760px)" srcset="assets/salvaged-sun/ridge-p.webp"><img src="assets/salvaged-sun/ridge-d.webp" alt="A patched-up hatchback floating over purple sand, boosters lit" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/salvaged-sun/race-p.webp"><img src="assets/salvaged-sun/race-d.webp" alt="Two junkers racing side by side between prayer flags" loading="lazy"></picture>
+      <picture><source media="(max-width: 760px)" srcset="assets/salvaged-sun/camp-p.webp"><img src="assets/salvaged-sun/camp-d.webp" alt="Camp at dusk: robots around a fire, a junkyard strung with lights" loading="lazy"></picture>
+    </div>
+    <div class="words">
+      <h2><img src="assets/salvaged-sun/logo.svg" width="564" height="338" alt="The Salvaged Sun"></h2>
+      <div><p class="copy">A desert rally a hundred years from now, in whatever still floats. Race it, wreck it, then bolt it back together with parts you pulled off somebody else.</p>
+      <a class="btn" href="experiments/salvaged-sun/">Play &rarr;</a></div>
+    </div>
+  </div>
+</section>
+
 <section class="lab">
   <h2>Even if you fall flat on your face, at least <span>you're moving forward</span></h2>
   <form id="lab" autocomplete="off">
@@ -234,7 +259,7 @@
 <script src="assets/lab.js"></script>
 <script>
 {
-  const hero = document.querySelector('.hero'), stage = document.querySelector('.stage'), song = document.querySelector('.song');
+  const hero = document.querySelector('.hero'), stage = document.querySelector('.stage'), song = document.querySelector('.song'), sun = document.querySelector('.sun');
   const clamp = v => Math.min(1, Math.max(0, v)), ease = v => 1 - (1 - v) ** 3;
 
   /* song progress bar: drawn on the machine's surface, through the same camera as the photo */
@@ -277,6 +302,8 @@
       const along = x => { const q = x.getBoundingClientRect(); return q.bottom < 0 || q.top > h ? null : clamp((h * .25 - q.top) / (q.height - h * .85)); };
       const a = along(song);
       if (a !== null) { const u = Math.min(a * 5, 4.999), i = Math.floor(u); song.querySelectorAll('picture').forEach((e, k) => e.classList.toggle('in', k <= i)); setBar(i, u - i); }
+      const s = along(sun);
+      if (s !== null) { const i = Math.min(2, Math.floor(s * 3.1)); sun.querySelectorAll('picture').forEach((e, k) => e.classList.toggle('in', k <= i)); }
       for (const p of presses) { const v = along(p.el); if (v !== null) p.goal(Math.min(5, Math.floor(v * 5.6 + .35))); }
     };
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
