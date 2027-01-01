@@ -34,3 +34,4 @@ Write commit messages as a plain sentence naming the app and the change.
 - No em dashes, no tagline text under titles, no URLs in all caps.
 - Visitor counts use GoatCounter (site code `iamweswebb`) through `assets/track.js`. Count events, never personal details. New apps need a line in its list.
 - Each social video gets a short link like `/jam`: a folder that redirects with its own `utm_campaign`. Copy an existing one.
+- Older experiments live on `archive.html`. To move one there or back, edit `ARCHIVE` in `assets/shelf.js`.

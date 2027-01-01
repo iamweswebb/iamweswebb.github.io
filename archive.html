@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Archive · iamweswebb</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: #080608; color: #e8e0d4; font-family: 'JetBrains Mono', monospace; overflow-x: clip; }
+  a { text-decoration: none; }
+  :focus-visible { outline: 2px solid #e2007a; outline-offset: 4px; }
+
+  /* same nav and footer as the rest of the site */
+  nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 52px; position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(8,6,8,0.82); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(232,224,212,0.06);
+  }
+  .wm-lock { display: flex; align-items: center; gap: 12px; color: #e8e0d4; font-size: 13px; }
+  nav ul { list-style: none; display: flex; gap: 26px; }
+  nav ul li a { color: rgba(232,224,212,0.35); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.15s; }
+  nav ul li a:hover { color: #e2007a; }
+  nav ul li a.here { color: #e8e0d4; }
+  footer { padding: 28px 52px; display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: 0.1em; color: rgba(232,224,212,0.25); }
+  footer a { color: inherit; transition: color 0.15s; }
+  footer a:hover { color: #e2007a; }
+
+  h1, h2 { font-family: 'Anton', sans-serif; font-weight: 400; line-height: 0.92; letter-spacing: 0.01em; text-transform: uppercase; }
+  .btn {
+    display: inline-block; padding: 20px 40px; background: #e2007a; color: #fff; border: 1px solid #e2007a; border-radius: 2px; cursor: pointer;
+    font: 500 14px/1.2 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; transition: background 0.2s, color 0.2s;
+  }
+  .btn:hover { background: #e8e0d4; border-color: #e8e0d4; color: #080608; }
+
+  main { min-height: calc(100svh - 76px); padding: 150px 52px 80px; }
+  h1 { font-size: clamp(72px, 13vw, 210px); }
+  .back { position: relative; z-index: 1; display: inline-block; padding: 12px 0; margin-bottom: 22px; color: rgba(232,224,212,0.7); font-size: 13px; transition: color 0.2s; }
+  .back:hover { color: #e2007a; }
+  #lab { margin-top: 64px; width: min(520px, 100%); }
+  #lab label { display: block; font-size: 13px; color: rgba(232,224,212,0.7); margin-bottom: 12px; }
+  #lab .row { display: flex; gap: 10px; }
+  #lab input { flex: 1; min-width: 0; height: 58px; padding: 0 18px; background: transparent; border: 1px solid rgba(232,224,212,0.28); border-radius: 2px; color: #e8e0d4; font: 400 16px 'JetBrains Mono', monospace; }
+  #lab input:focus { outline: none; border-color: #e2007a; }
+  #lab .btn { height: 58px; padding: 0 28px; }
+  #lab output { display: block; min-height: 20px; margin-top: 10px; font-size: 13px; color: #ff4fa8; }
+  #shelf { margin-top: 64px; }
+  #shelf { grid-column: 1 / -1; border-top: 1px solid rgba(232,224,212,0.12); } #shelf[hidden] { display: none; }
+  #shelf a { display: grid; grid-template-columns: 1.3fr 1fr; gap: 6px 80px; align-items: center; padding: 30px 0; border-bottom: 1px solid rgba(232,224,212,0.12); color: #e8e0d4; }
+  #shelf strong { font: 400 clamp(34px, 4.4vw, 68px)/0.95 'Anton', sans-serif; text-transform: uppercase; letter-spacing: 0.01em; transition: color 0.2s; }
+  #shelf a:hover strong { color: #e2007a; }
+  #shelf span { font: 400 16px/1.6 'Lora', serif; color: rgba(232,224,212,0.7); }
+  #relock { margin-top: 30px; background: none; border: 0; padding: 12px 0; color: rgba(232,224,212,0.7); font: 400 13px 'JetBrains Mono', monospace; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  #lab[hidden] { display: none; }
+
+  @media (max-width: 760px) {
+    nav { flex-wrap: wrap; padding: 14px 20px; gap: 8px 16px; }
+    nav ul { order: 3; width: 100%; flex-wrap: wrap; gap: 8px 18px; }
+    footer { flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 20px; }
+    main { padding: 124px 20px 56px; } h1 { font-size: 24vw; }
+    #shelf, #lab { margin-top: 40px; }
+    #shelf a { grid-template-columns: minmax(0, 1fr); padding: 24px 0; } #shelf strong { font-size: 12vw; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="wm-lock">
+    <svg width="24" height="16" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="26" height="160" fill="#e8e0d4"></rect><rect x="42" y="75" width="26" height="85" fill="#e8e0d4"></rect><rect x="84" y="0" width="26" height="160" fill="#e8e0d4"></rect><rect x="126" y="0" width="26" height="160" fill="#e8e0d4"></rect><rect x="168" y="75" width="26" height="85" fill="#e8e0d4"></rect><rect x="210" y="0" width="26" height="160" fill="#e8e0d4"></rect></svg>
+    iamweswebb
+  </a>
+  <ul>
+    <li><a href="work.html">Design</a></li>
+    <li><a href="sculpture.html">Sculpture</a></li>
+    <li><a href="music.html">Music</a></li>
+    <li><a href="experiments.html" class="here">Experiments</a></li>
+  </ul>
+</nav>
+<main>
+  <a class="back" href="experiments.html">← Experiments</a>
+  <h1>Archive</h1>
+  <form id="lab" autocomplete="off" hidden>
+    <label for="pw">Password</label>
+    <div class="row"><input id="pw" type="password" autocomplete="off"><button class="btn" type="submit">Open</button></div>
+    <output id="msg" for="pw"></output>
+  </form>
+  <div id="shelf" data-show="archive" hidden></div>
+</main>
+<footer>
+  <span>© 2026 WES WEBB · IAMWESWEBB.COM</span>
+  <span><a href="https://www.instagram.com/iamweswebb/" target="_blank" rel="noreferrer">INSTAGRAM</a> · <a href="mailto:iamweswebb@gmail.com">EMAIL</a> · NASHVILLE, TN</span>
+</footer>
+<script src="assets/lab.js"></script>
+<script src="assets/shelf.js"></script>
+<script src="assets/transition.js"></script>
+</body>
+</html>
