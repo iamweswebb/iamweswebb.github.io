@@ -1,4 +1,5 @@
-/* The lab lock. Locked apps are AES-256 encrypted; the password unwraps the key that opens them.
+/* The lab lock: a curtain, not a vault. Apps in experiments/open are plain files shown once the password is right.
+   Any remaining .lab file is AES-256 encrypted, and the same password unwraps the key that opens it.
    A device that has unlocked once remembers the key until you press "Lock" on the experiments page. */
 (function () {
   const W = 'ALRkmFgeGrpNp4OW5kTd9g==.heDJbAW+fhHv7Kd8.2gJ89KxVt+/eIQjevPou30VUrmmq9ZajnfaugV82udQzLDwF4BLNFhXo4m6DKOHy', STORE = 'lab-key', enc = new TextEncoder();
@@ -56,8 +57,9 @@
         form.hidden = true; msg.textContent = 'Loading';
         await tidy();
         const r = await fetch(file, { cache: 'no-cache' }); if (!r.ok) throw new Error('missing');
-        const html = new TextDecoder().decode(await open(key, new Uint8Array(await r.arrayBuffer())));
-        delete window.Lab; await show(html);
+        const data = new Uint8Array(await r.arrayBuffer());
+        const html = new TextDecoder().decode(/\.lab$/.test(file) ? await open(key, data) : data);
+        delete window.Lab; window.__lab = 1; await show(html);
       };
       const fail = () => { form.hidden = false; msg.textContent = 'That didn\u2019t load. Try again.'; };
       form.addEventListener('submit', async e => {

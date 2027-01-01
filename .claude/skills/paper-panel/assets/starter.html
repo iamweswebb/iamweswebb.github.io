@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Paper Panel starter: one of everything, seated correctly. For delivery, inline the css and js into this one file. Try ?tone=mid|dark and ?acc=5E9E98 -->
+<html lang="en" data-tone="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>paper panel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="paper-panel.css">
+<style>.kn{width:96px;cursor:ns-resize;text-align:center}.kn canvas{display:block;width:96px;height:96px}.fd{cursor:ew-resize}.fd canvas{display:block;width:100%;height:40px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.row+.row{margin-top:12px}.fd+.row{margin-top:0}.scope{display:block;width:100%;height:96px}</style></head><body>
+<main class="bank">
+<section class="pnl"><h2>01 Core</h2><i class="led" id="led"></i><div class="row"><canvas id="bpm" style="width:124px;height:56px"></canvas><span class="lab">BPM</span></div><div class="row"><button class="btn lit" id="play" aria-label="Play"><svg class="solid" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><button class="btn on" aria-label="Freeze" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg></button><button class="sw lab" aria-pressed="true"><i></i>Run</button></div></section>
+<section class="pnl"><h2>02 Tone</h2><div class="row"><div class="kn lab" id="k1"><canvas></canvas>Tone</div><div class="kn lab" id="k2"><canvas></canvas>Move</div></div></section>
+<section class="pnl"><h2>03 Drone</h2><canvas class="scope glass" id="scope"></canvas><div class="fd" id="f1"><canvas></canvas></div><div class="row lab"><span>Level</span><span id="lv"></span></div></section>
+<section class="pnl"><h2>04 Keys</h2><div class="row" style="justify-content:flex-start;gap:12px"><button class="key">Verse</button><button class="key on">Chorus</button></div><div class="window" style="height:72px;margin-top:20px"></div></section>
+</main>
+<script src="paper-panel.js"></script>
+<script>
+const q=new URLSearchParams(location.search);if(q.get('tone'))document.documentElement.dataset.tone=q.get('tone');
+PP.backlight('#'+(q.get('acc')||'FFB94A'));PP.screws();
+const $=s=>document.querySelector(s),all=[];
+all.push(PP.control($('#k1'),{value:.3,label:'Tone',draw:v=>PP.knob($('#k1 canvas'),v)}));
+all.push(PP.control($('#k2'),{value:.55,label:'Move',draw:v=>PP.knob($('#k2 canvas'),v,Math.min(1,v+.2))}));
+all.push(PP.control($('#f1'),{value:.69,label:'Level',axis:'x',draw:v=>{PP.slider($('#f1 canvas'),v);$('#lv').textContent=String(Math.round(v*99)).padStart(2,'0')}}));
+function scope(){const{x,W,H}=PP.fit($('#scope')),y=i=>H/2+Math.sin(i/12)*H*.28*Math.sin(i/W*Math.PI);
+ PP.lit(x,W*.1,8,W*.8,H-16);const p=new Path2D();for(let i=0;i<=W;i++)p.lineTo(i,y(i));PP.line(x,p)}
+function paint(){PP.dots($('#bpm'),'062');scope();all.forEach(c=>c.redraw())}paint();addEventListener('resize',paint);
+$('#play').onclick=e=>{const on=e.currentTarget.classList.toggle('on');e.currentTarget.setAttribute('aria-label',on?'Stop':'Play');e.currentTarget.querySelector('path').setAttribute('d',on?'M7 7h10v10H7z':'M8 5.5v13l11-6.5z')};
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+</script></body></html>

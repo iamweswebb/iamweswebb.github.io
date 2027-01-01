@@ -1,0 +1,70 @@
+/* Paper Panel kit: surfaces and controls. Inline in the app's single HTML file.
+   Pick a tone with <html data-tone="light|mid|dark">; set the accent with PP.backlight('#hex'). */
+:root{--tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .32 0 0 0 0 .26 0 0 0 .7 -.26'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ /* light: Lull, the source of truth */
+ --paper-hi:#F1F0EC;--paper-lo:#E3E2DD;--card:#EFEEEA;--well:#E0DED9;--ink:#161616;--dim:#8F8B84;--label-on-cap:#161616;
+ --sh:60,52,40;--sh-k:1;--lip:rgba(255,255,255,.95);--seam:rgba(60,52,40,.26);--frame-lip:rgba(255,255,255,.6);--grain:.5;
+ --slit:#1E1B17;--slit-off:rgba(60,52,40,.17);--pin:rgba(60,52,40,.24);--pointer:#1E1B17;
+ --cap:#F2F1ED;--cap1:#F8F7F4;--cap2:#EEECE8;--cap3:#E6E4DF;--cap-lip:rgba(255,255,255,.95);--ridge-lo:#B8B6B1;--ridge-hi:#FCFAF5;
+ --scr-hi:#FBFAF7;--scr:#E4E1DB;--scr-lo:#CBC7BF;--scr-ring:rgba(60,52,40,.28);--scr-lip:rgba(255,255,255,.75);--scr-slot:rgba(60,52,40,.36);
+ --sky:#141414;
+ --lamp:radial-gradient(ellipse 34% 9% at 36% 15%,var(--acc-glint),transparent),radial-gradient(circle at 50% 52%,var(--acc-hot) 14%,var(--acc-hi) 42%,var(--acc-mid) 64%,var(--acc-edge) 90%);
+ --bevel:0 0 4px var(--acc-deep) inset,1px 1.5px 2.5px var(--acc-shade) inset}
+/* mid: Pocket's 9009 (putty panels, ivory keys) */
+html[data-tone=mid]{--paper-hi:#76726A;--paper-lo:#6B675E;--card:#8C887E;--well:#7C786F;--ink:#F6F2EA;--dim:#D7D1C4;--label-on-cap:#2A2824;
+ --sh:0,0,0;--sh-k:1.3;--lip:rgba(255,255,255,.09);--seam:rgba(0,0,0,.55);--frame-lip:rgba(255,255,255,.05);--grain:.3;
+ --slit:#F6F2EA;--slit-off:rgba(0,0,0,.3);--pin:rgba(0,0,0,.3);--pointer:#2A2824;
+ --cap:#EEE9DE;--cap1:#F3EFE6;--cap2:#E8E2D5;--cap3:#DED8CA;--cap-lip:rgba(255,255,255,.7);--ridge-lo:#A9A191;--ridge-hi:#F3EFE6;
+ --scr-hi:#C3BFB5;--scr:#A39F95;--scr-lo:#7C786F;--scr-ring:rgba(0,0,0,.45);--scr-lip:rgba(255,255,255,.08);--scr-slot:rgba(0,0,0,.6)}
+/* dark: Driftfield's Night */
+html[data-tone=dark]{--paper-hi:#1B1E20;--paper-lo:#141718;--card:#212527;--well:#141718;--ink:#CFCDC5;--dim:#8E9290;--label-on-cap:#EDEBE4;
+ --sh:0,0,0;--sh-k:1.5;--lip:rgba(255,255,255,.07);--seam:rgba(0,0,0,.8);--frame-lip:rgba(255,255,255,.04);--grain:.35;
+ --slit:#DAD8D0;--slit-off:rgba(255,255,255,.12);--pin:rgba(0,0,0,.45);--pointer:#E4E2DA;
+ --cap:#434A4E;--cap1:#4D5458;--cap2:#3F464A;--cap3:#2B3033;--cap-lip:rgba(255,255,255,.17);--ridge-lo:#23272A;--ridge-hi:#6A7276;
+ --scr-hi:#6A7276;--scr:#4A5155;--scr-lo:#2B3032;--scr-ring:rgba(0,0,0,.4);--scr-lip:rgba(255,255,255,.1);--scr-slot:rgba(0,0,0,.6);--sky:#0B0D0E}
+
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--tooth),linear-gradient(160deg,var(--paper-hi),var(--paper-lo)) fixed;background-size:240px 240px,100% 100%;font:400 12px/1.35 "IBM Plex Mono",ui-monospace,monospace}
+.name{margin:0;font:300 60px/.87 "Antonio","Arial Narrow",sans-serif}
+.lab{font-size:11px;line-height:16px;letter-spacing:.12em;text-transform:uppercase}.dim{color:var(--dim)}
+
+/* panels seated in the frame, screwed in at the corners */
+.bank{display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:5px;padding:5px}
+.pnl{position:relative;padding:12px 16px 16px;background-color:var(--card);
+ background-image:linear-gradient(var(--s1,45deg),transparent 44%,var(--scr-slot) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scr-hi) 0,var(--scr) 2.2px,var(--scr-lo) 3.3px,var(--scr-ring) 3.8px,var(--scr-lip) 4.4px,transparent 4.9px),linear-gradient(var(--s2,45deg),transparent 44%,var(--scr-slot) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scr-hi) 0,var(--scr) 2.2px,var(--scr-lo) 3.3px,var(--scr-ring) 3.8px,var(--scr-lip) 4.4px,transparent 4.9px),linear-gradient(var(--s3,45deg),transparent 44%,var(--scr-slot) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scr-hi) 0,var(--scr) 2.2px,var(--scr-lo) 3.3px,var(--scr-ring) 3.8px,var(--scr-lip) 4.4px,transparent 4.9px),linear-gradient(var(--s4,45deg),transparent 44%,var(--scr-slot) 44% 56%,transparent 56%),radial-gradient(circle at 42% 38%,var(--scr-hi) 0,var(--scr) 2.2px,var(--scr-lo) 3.3px,var(--scr-ring) 3.8px,var(--scr-lip) 4.4px,transparent 4.9px);
+ background-size:5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px,5px 5px,10px 10px;background-repeat:no-repeat;
+ background-position:left 5.5px top 5.5px,left 3px top 3px,right 5.5px top 5.5px,right 3px top 3px,left 5.5px bottom 5.5px,left 3px bottom 3px,right 5.5px bottom 5.5px,right 3px bottom 3px;
+ box-shadow:0 0 0 1px var(--seam),1px 1px 0 2px var(--frame-lip),1px 1px 0 var(--lip) inset,-1px -1px 0 rgba(var(--sh),.07) inset}
+.pnl::after{content:"";position:absolute;inset:0;background:var(--tooth);opacity:var(--grain);pointer-events:none}
+.pnl>h2{margin:0 0 12px;padding-bottom:8px;font:500 12px/18px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid rgba(var(--sh),.1);box-shadow:0 1px 0 var(--lip)}
+
+/* hit light: .hit or .hit.soft only while sounding */
+.led{position:absolute;right:25px;top:16px;width:9px;height:9px;border-radius:50%;background:var(--well);box-shadow:2px 2px 4px rgba(var(--sh),.26) inset,-1px -1px 0 var(--lip) inset}
+.led.hit{background:radial-gradient(circle,var(--acc-hot) 20%,var(--acc-mid) 60%,var(--acc-edge));box-shadow:1.2px 1.2px 0 var(--acc-shade) inset,1px 1px 0 var(--lip)}.led.soft{opacity:.6}
+
+/* round button in a hole. .on = latched (stays down); .lit.on = backlit accent */
+.btn{position:relative;isolation:isolate;width:46px;height:46px;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--label-on-cap);background:var(--well);box-shadow:1px 1.5px 2.5px rgba(var(--sh),.28) inset,0 0 0 .5px rgba(var(--sh),.12) inset,1px 1px 0 var(--lip)}
+.btn::before{content:"";position:absolute;inset:2px;z-index:-1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--cap1),var(--cap2) 70%,var(--cap3));box-shadow:1px 1px 0 var(--cap-lip) inset,1px 1.5px 1.6px rgba(var(--sh),.3),.4px .6px .5px rgba(var(--sh),.26);transition:box-shadow .08s,transform .08s}
+.btn:active::before,.btn.on::before{transform:scale(.98);box-shadow:1px 1px 0 var(--cap-lip) inset,.4px .6px .6px rgba(var(--sh),.28)}
+.btn:active svg,.btn.on svg{transform:translate(.5px,.5px)}
+.btn.lit.on{color:#161616}.btn.lit.on::before{background:var(--lamp);box-shadow:var(--bevel)}
+.btn svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}.btn svg.solid{fill:currentColor;stroke:none}
+
+/* rectangular key for button-heavy panels (from Pocket): travels down when pressed */
+.key{position:relative;min-height:44px;padding:0 16px;border:0;cursor:pointer;font:500 12px/1 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--label-on-cap);background:linear-gradient(180deg,var(--cap1),var(--cap2));box-shadow:inset 0 1px 0 var(--cap-lip),0 3px 0 var(--ridge-lo),0 3.5px 0 rgba(var(--sh),.35),2px 7px 9px rgba(var(--sh),.34),0 0 0 2.5px var(--well),1px 1px 0 3px var(--lip)}
+.key:active,.key.on{transform:translateY(2px);background:linear-gradient(180deg,var(--cap3),var(--cap2));box-shadow:inset 0 1.5px 1.5px rgba(0,0,0,.16),0 .5px 0 var(--ridge-lo),0 -2px 0 2.5px var(--well),0 0 0 2.5px var(--well)}
+
+/* switch: solid accent pressed in when on */
+.sw{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.sw i{position:relative;width:34px;height:18px;background:var(--well);box-shadow:2px 2px 4px rgba(var(--sh),.3) inset,-1px -1px 0 var(--lip) inset}
+.sw i::after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:calc(50% - 3px);background:var(--cap);box-shadow:1px 1px 0 var(--cap-lip) inset,1px 2px 3px rgba(var(--sh),.35);transition:left .15s}
+.sw[aria-pressed=true] i{background:var(--acc);box-shadow:2px 2px 4px var(--acc-shade) inset,1px 1px 0 var(--lip)}.sw[aria-pressed=true] i::after{left:calc(50% + 1px)}
+
+/* anything that isn't paper (acrylic, screens, lit parts) sits above the grain */
+.glass,.window,.btn.lit,.sw i,.led{z-index:1}.glass{position:relative}
+
+/* display window cut through the sheet */
+.window{position:relative;background:var(--sky);box-shadow:1px 1px 0 var(--lip),-1px -1px 0 rgba(var(--sh),.12)}
+.window::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 10px 22px rgba(0,0,0,.65) inset,0 2px 3px rgba(0,0,0,.6) inset,8px 0 18px -10px rgba(0,0,0,.5) inset}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
