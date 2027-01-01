@@ -20,7 +20,7 @@ File names that don't match the app name: Orbit is `sample-looper`, drøne is `d
 2. Work on a branch. Change only what was asked.
 3. Test in a real browser at 1440, 390 and, for Pocket, Layers and Driftfield, 1024x600. Look at the screenshots.
 4. Show Wes a picture or a working preview, and say what was and wasn't tested.
-5. When he says ship it, merge to `main` and push. Check that the live page changed. If something broke, fix it or revert; don't pass it to him.
+5. His go-ahead is "make it so" ("ship it" works too). When he says it, merge to `main` and push. Check that the live page changed. If something broke, fix it or revert; don't pass it to him.
 
 A yes to one change covers that change only. To undo something, revert the commit and push.
 
