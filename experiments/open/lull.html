@@ -876,6 +876,8 @@ function hud(dt,v,fr){
  cx.restore();
 }
 function draw(now){
+ /* back from a hidden tab: drop the sparks that queued up while nothing was drawing */
+ if(now-last>500)sprites.length=0;
  const dt=Math.min(.1,(now-last)/1000);last=now;drawViz(dt);drawViz2(dt);
  const fr=M.cloud.P.frz.v||autoFrz>0,tgt=(playing?.03+M.core.P.tempo.v/3200:.006)*(fr?.04:1);
  spd+=(tgt-spd)*Math.min(1,dt*1.5);boost*=Math.exp(-dt*4);const v=spd+boost*(fr?0:1);
