@@ -203,6 +203,7 @@ document.getElementById('contact-form').addEventListener('submit', async functio
     });
     if (!res.ok) throw new Error();
     status.textContent = 'SENT. TALK SOON.';
+    if (window.siteCount) siteCount('contact-sent', 'Contact form: message sent');
     this.reset();
   } catch (err) {
     status.textContent = 'HMM, THAT DIDN\u2019T GO THROUGH. EMAIL ME: IAMWESWEBB@GMAIL.COM';

@@ -60,6 +60,8 @@
         const data = new Uint8Array(await r.arrayBuffer());
         const html = new TextDecoder().decode(/\.lab$/.test(file) ? await open(key, data) : data);
         delete window.Lab; window.__lab = 1; await show(html);
+        const t = document.createElement('script'), app = location.pathname.replace(/\/(index\.html)?$|\.html$/, '').split('/').pop();
+        t.src = '/assets/track.js'; t.onload = () => window.siteCount && siteCount.app(app, true); document.head.appendChild(t);
       };
       const fail = () => { form.hidden = false; msg.textContent = 'That didn\u2019t load. Try again.'; };
       form.addEventListener('submit', async e => {

@@ -2694,6 +2694,6 @@ requestAnimationFrame(loop);
 
 /* the page: take the cover off once there is a picture under it, and count one play a visit */
 requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),800)},120)));
-for(const id of ['go','rgo'])document.getElementById(id).addEventListener('click',()=>{if(window.__plc)return;window.__plc=1;try{window.goatcounter.count({path:'salvaged-sun-play',title:'Salvaged Sun: started a stage',event:true})}catch(e){}});
-</script><script data-goatcounter="https://iamweswebb.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+for(const id of ['go','rgo'])document.getElementById(id).addEventListener('click',()=>{if(window.__plc)return;window.__plc=1;if(window.siteCount)siteCount('salvaged-sun-play','Salvaged Sun: started a stage')});
+</script><script src="/assets/track.js" data-app="salvaged-sun"></script>
 </body></html>

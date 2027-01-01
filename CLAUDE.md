@@ -32,4 +32,5 @@ Write commit messages as a plain sentence naming the app and the change.
 - New experiments go in the 02 slot and everything else shifts down.
 - An app behind the password stays behind it, unless Wes says to open it up.
 - No em dashes, no tagline text under titles, no URLs in all caps.
-- Visitor counts use GoatCounter (site code `iamweswebb`). Count events, never personal details.
+- Visitor counts use GoatCounter (site code `iamweswebb`) through `assets/track.js`. Count events, never personal details. New apps need a line in its list.
+- Each social video gets a short link like `/jam`: a folder that redirects with its own `utm_campaign`. Copy an existing one.

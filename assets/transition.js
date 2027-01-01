@@ -24,9 +24,9 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted){wipe.classList.remove('
 D.body?mount():D.addEventListener('DOMContentLoaded',mount);
 })();
 
-/* Visitor counts: https://iamweswebb.goatcounter.com (no cookies) */
+/* Visitor counts: see track.js */
 (function(){
 const s=document.createElement('script');
-s.async=true;s.dataset.goatcounter='https://iamweswebb.goatcounter.com/count';s.src='https://gc.zgo.at/count.js';
+s.async=true;s.src='/assets/track.js';
 document.head.appendChild(s);
 })();
