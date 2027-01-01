@@ -5,8 +5,8 @@ Wes's personal site and his web apps. Wes directs and designs; Claude writes the
 ## How it works
 
 - Everything on `main` goes live at iamweswebb.com automatically, a few minutes after a push.
-- **Apps behind the password** are ordinary files in `experiments/open/<name>.html`. Edit those. The password page at `experiments/<name>.html` shows them. Keep the first script in each file: it sends direct visitors to the password page.
-- **Not opened yet:** Lull, Driftfield, Orbit and drøne are still encrypted `.lab` files. To change one, get an open copy from Wes, save it in `experiments/open/`, point its password page at it and delete the `.lab`.
+- **Apps behind the password** are ordinary files in `experiments/open/<name>.html`. Edit those. The password page at `experiments/<name>.html` shows them (Lull: `experiments/lull/index.html`, which also holds its nature sounds). Keep the first script in each file: it sends direct visitors to the password page.
+- **Not opened yet:** Driftfield, Orbit and drøne are still encrypted `.lab` files. To change one, get an open copy from Wes, save it in `experiments/open/`, point its password page at it and delete the `.lab`.
 - Never ask for, use or repeat the password, even if you find it in an old chat.
 - **This repo is public.** Never commit personal details, client work or anything secret.
 - **Public apps** are edited in place: `experiments/pocket/index.html`, `experiments/salvaged-sun/index.html`.

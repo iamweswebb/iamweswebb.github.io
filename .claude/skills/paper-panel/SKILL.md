@@ -19,7 +19,7 @@ Don't redraw the controls. They took many rounds to get right and are in `assets
 
 Deliver a single HTML file with the CSS and JS inlined. Copy them in with a script instead of retyping them.
 
-**Editing an existing app:** work from its current file and keep its own code for these parts unless the job is a restyle. The apps predate the kit and don't share its class names. Lull is the source of truth: if the kit and the current Lull disagree, Lull wins, except for backlit windows (see Accent).
+**Editing an existing app:** work from its current file and keep its own code for these parts unless the job is a restyle. The apps predate the kit and don't share its class names. Lull is the source of truth: if the kit and the current Lull disagree, Lull wins.
 
 **When restyling, change only the look.** Keep structure, controls, labels and sound engine exactly as they are. If a layout change would help, suggest it separately.
 
@@ -64,7 +64,7 @@ One accent per app. The exceptions are deliberate: Driftfield's modes and Orbit'
 - Small parts (switch tracks) are solid. Large areas are backlit windows: tinted acrylic in a hole with one bulb behind the centre. Hottest in the middle, most saturated at the walls, shade falling in from every edge, a thin moulded lip and two soft glints. Light stays inside the window.
 - It should read as lit glass, not enamel. Enamel is what you get from a flat or pale fill, paper grain over the window, or a bevel that follows the graphics.
 - Glass and graphics are separate layers. Draw the window with `PP.lit`, then graphics on top with `PP.line`, and put `.glass` on the canvas. The line is its own object: one colour end to end, a small contact shadow, and no effect on the colour beneath it. Never run both through one filter.
-- Older apps, Lull included, still use the earlier `#deboss` filter with two bulbs. This is the one place the kit wins over Lull; swap it in when an app is next restyled.
+- Lull has this glass. Other apps may still use the earlier `#deboss` filter with two bulbs; swap it when an app is next restyled.
 
 **Controls**
 - Knob: tall, knurled, slit pointer, slit ticks open up to the value.
