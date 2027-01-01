@@ -8,6 +8,7 @@ const wipe=D.createElement('div');
 wipe.id='pt-wipe';
 wipe.innerHTML='<svg width="56" height="37" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="26" height="160" fill="#fff"></rect><rect x="42" y="75" width="26" height="85" fill="#fff"></rect><rect x="84" y="0" width="26" height="160" fill="#fff"></rect><rect x="126" y="0" width="26" height="160" fill="#fff"></rect><rect x="168" y="75" width="26" height="85" fill="#fff"></rect><rect x="210" y="0" width="26" height="160" fill="#fff"></rect></svg>';
 function mount(){D.body.appendChild(wipe);
+D.querySelectorAll('.yr').forEach(e=>{e.textContent=new Date().getFullYear()}); /* footer year keeps itself current */
 if(sessionStorage.getItem('pt-nav')==='1'){sessionStorage.removeItem('pt-nav');wipe.classList.add('in');wipe.addEventListener('animationend',()=>wipe.classList.remove('in'),{once:true});}
 D.addEventListener('click',e=>{
   const a=e.target.closest('a');

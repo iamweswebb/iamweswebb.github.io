@@ -61,7 +61,7 @@
   .hero::after, .view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,6,8,0.8) 0%, transparent 15%, transparent 45%, rgba(8,6,8,0.9) 100%); }
   .words { position: absolute; z-index: 2; left: 52px; right: 52px; bottom: 52px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: 20px 56px; align-items: end; }
   .words h2 { font-size: clamp(80px, 11.6vw, 230px); line-height: 0.9; margin-left: -0.03em; }
-  .copy { font-family: 'Lora', serif; font-size: 18px; line-height: 1.65; color: rgba(232,224,212,0.82); }
+  .copy { text-wrap: balance; font-family: 'Lora', serif; font-size: 18px; line-height: 1.65; color: rgba(232,224,212,0.82); }
   .words .btn { margin-top: 24px; }
 
   .hero.dim .cam { opacity: 0; } .hero.seen .cam { animation: power 1.8s ease both; }
@@ -176,7 +176,7 @@
     </div>
     <div class="words">
       <h2><img src="assets/salvaged-sun/logo.svg" width="564" height="338" alt="The Salvaged Sun"></h2>
-      <div><p class="copy">A desert rally a hundred years from now, in whatever still floats. Race it, wreck it, then bolt it back together with parts you pulled off somebody else.</p>
+      <div><p class="copy">A desert rally a hundred years from now, in whatever still floats. Race it, wreck it, then bolt it back together with parts you pulled off somebody&nbsp;else.</p>
       <a class="btn" href="experiments/salvaged-sun/">Play &rarr;</a></div>
     </div>
   </div>
@@ -254,7 +254,7 @@
 </main>
 
 <footer>
-  <span>© 2026 WES WEBB · IAMWESWEBB.COM</span>
+  <span>© <span class="yr">2027</span> WES WEBB · IAMWESWEBB.COM</span>
   <span><a href="https://www.instagram.com/iamweswebb/" target="_blank" rel="noreferrer">INSTAGRAM</a> · <a href="mailto:iamweswebb@gmail.com">EMAIL</a> · NASHVILLE, TN</span>
 </footer>
 <script src="assets/lab.js"></script>
